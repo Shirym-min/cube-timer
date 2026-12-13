@@ -112,6 +112,18 @@ export function useTimer(
         "input,textarea,select,button,a,dialog,[contenteditable=true]",
       );
     const keydown = (e: KeyboardEvent) => {
+      if (
+        r.current.phase === "running" &&
+        !e.repeat &&
+        !e.ctrlKey &&
+        !e.metaKey &&
+        !e.altKey &&
+        !editable(e.target)
+      ) {
+        e.preventDefault();
+        actions.current.finish();
+        return;
+      }
       if (e.ctrlKey || e.metaKey || e.altKey) return;
       if (e.code === "Space" && !editable(e.target)) {
         e.preventDefault();

@@ -197,7 +197,7 @@ export function TimerStage({
             role="button"
             aria-disabled={!enabled && timer.phase !== "running"}
             tabIndex={0}
-            aria-label="長押しして離すと計測開始。計測中に押すと停止"
+            aria-label="長押しして離すと計測開始。計測中はどのキーでも停止"
             onKeyDown={(e) => {
               if (e.code === "Enter" && !e.repeat) {
                 e.preventDefault();
