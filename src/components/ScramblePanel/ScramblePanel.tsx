@@ -1,5 +1,6 @@
 import { lazy, Suspense, useState, useRef, useEffect, type PointerEvent } from "react";
 import { Box, Lightbulb, ChevronDown, ChevronLeft, ChevronRight } from "lucide-react";
+import { useSpring } from "../../lib/useSpring";
 import { EVENTS, type EventId, type Settings } from "../../lib/model";
 import type { useTimerSession } from "../../pages/timer/useTimerSession";
 
@@ -55,47 +56,53 @@ export function ScramblePanel({ event, locked, settings, changeEvent, state }: {
     observer.observe(inner);
     return () => observer.disconnect();
   }, []);
-  const drag = useRef<{ x: number; y: number; time: number; moved: boolean } | null>(null);
+  const slide = useSpring();
+  const drag = useRef<{
+    id: number; x: number; y: number; time: number; offset: number; moved: boolean;
+    frame: HTMLElement;
+  } | null>(null);
   const suppressClick = useRef(false);
   function startSwipe(e: PointerEvent<HTMLDivElement>) {
+    if (!e.isPrimary) return;
+    suppressClick.current = false;
     if (e.pointerType !== "touch" || locked || scrambleBusy) return;
-    drag.current = { x: e.clientX, y: e.clientY, time: performance.now(), moved: false };
+    const frame = e.currentTarget.querySelector<HTMLElement>(".scramble-frames");
+    if (!frame) return;
+    drag.current = {
+      id: e.pointerId, x: e.clientX, y: e.clientY, time: e.timeStamp,
+      moved: false, offset: 0, frame,
+    };
   }
   function moveSwipe(e: PointerEvent<HTMLDivElement>) {
     const gesture = drag.current;
-    if (!gesture) return;
+    if (gesture?.id !== e.pointerId) return;
     const x = e.clientX - gesture.x;
     const y = e.clientY - gesture.y;
     if (!gesture.moved && Math.abs(y) > 10 && Math.abs(y) > Math.abs(x)) {
       drag.current = null;
       return;
     }
-    if (Math.abs(x) > 8 && !gesture.moved) {
+    if (!gesture.moved) {
+      if (Math.abs(x) <= 8) return;
       gesture.moved = true;
+      gesture.offset = slide.value;
+      slide.grab(gesture.offset);
       e.currentTarget.setPointerCapture(e.pointerId);
     }
-    if (gesture.moved) {
-      const frame = e.currentTarget.querySelector<HTMLElement>(".scramble-frames");
-      if (frame) {
-        frame.style.transition = "none";
-        frame.style.transform = `translateX(${x > 0 && !canGoBack ? x * 0.2 : x}px)`;
-      }
-    }
+    const dx = x > 0 && !canGoBack ? x / (4 + x / 60) : x;
+    slide.track(gesture.offset + dx);
+    gesture.frame.style.transform = `translateX(${slide.value}px)`;
   }
   function endSwipe(e: PointerEvent<HTMLDivElement>) {
     const gesture = drag.current;
+    if (gesture?.id !== e.pointerId) return;
     drag.current = null;
-    if (!gesture) return;
-    const x = e.clientX - gesture.x;
-    const frame = e.currentTarget.querySelector<HTMLElement>(".scramble-frames");
-    if (frame) {
-      frame.style.transition = "";
-      frame.style.transform = "";
-    }
-    if (!gesture.moved || e.type === "pointercancel") return;
+    if (!gesture.moved) return;
+    slide.to(0, x => { gesture.frame.style.transform = x ? `translateX(${x}px)` : ""; });
     suppressClick.current = true;
-    setTimeout(() => { suppressClick.current = false; }, 400);
-    const velocity = Math.abs(x) / Math.max(1, performance.now() - gesture.time);
+    if (e.type !== "pointerup" || locked || scrambleBusy) return;
+    const x = e.clientX - gesture.x;
+    const velocity = Math.abs(x) / Math.max(1, e.timeStamp - gesture.time);
     if (Math.abs(x) > 55 || (Math.abs(x) > 20 && velocity > 0.5)) {
       if (x > 0 && canGoBack) previous();
       if (x < 0) void generate();
@@ -164,7 +171,8 @@ export function ScramblePanel({ event, locked, settings, changeEvent, state }: {
             <ChevronLeft size={20} aria-hidden="true" />
           </button>
           <div className="scramble-viewport" onPointerDown={startSwipe}
-            onPointerMove={moveSwipe} onPointerUp={endSwipe} onPointerCancel={endSwipe}>
+            onPointerMove={moveSwipe} onPointerUp={endSwipe} onPointerCancel={endSwipe}
+            onLostPointerCapture={e => { if (e.target === e.currentTarget) endSwipe(e); }}>
             <div
               ref={scrambleText}
               data-size={settings.scrambleSize}
@@ -185,7 +193,7 @@ export function ScramblePanel({ event, locked, settings, changeEvent, state }: {
                   aria-describedby="current-scramble"
                   disabled={scrambleBusy || locked}
                   onClick={(e) => {
-                    if (suppressClick.current) return;
+                    if (e.detail && suppressClick.current) return;
                     if (e.detail) e.currentTarget.blur();
                     void copyScramble();
                   }}

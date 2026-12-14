@@ -44,7 +44,7 @@
     transition: transform var(--motion-panel) var(--ease-settle);
   }
   .last-solve-sheet[data-open] { transform: translateY(0); }
-  .last-solve-sheet[data-tracking] { transition: none; }
+  .last-solve-sheet:is([data-tracking], [data-settling]) { transition: none; }
   .last-solve-handle {
     display: flex;
     width: 64px;

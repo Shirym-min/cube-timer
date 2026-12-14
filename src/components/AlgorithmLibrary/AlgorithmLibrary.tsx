@@ -1,3 +1,4 @@
+import { Segmented } from "../Segmented/Segmented";
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { ToolPageHeader, type ToolBackLink } from "../ToolPageHeader/ToolPageHeader";
 import { Alg } from "cubing/alg";
@@ -256,14 +257,14 @@ export function AlgorithmLibrary({
         <section className="algorithm-cases" aria-label="ケース一覧">
           <div className="algorithm-list-heading">
             <h2>ケース <small role="status">{matches.length}件</small></h2>
-            <div className="segmented algorithm-view" role="group" aria-label="ケースの表示">
+            <Segmented className="algorithm-view" role="group" aria-label="ケースの表示">
               <button type="button" className={view === "list" ? "selected" : ""} aria-pressed={view === "list"} onClick={() => setView("list")}>
                 <List size={15} aria-hidden="true" />リスト
               </button>
               <button type="button" className={view === "grid" ? "selected" : ""} aria-pressed={view === "grid"} onClick={() => setView("grid")}>
                 <LayoutGrid size={15} aria-hidden="true" />グリッド
               </button>
-            </div>
+            </Segmented>
             {showHarrisBaum && <small className="algorithm-code-legend">C 同色・A 隣接色・O 対面色</small>}
           </div>
 

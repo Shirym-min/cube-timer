@@ -1,3 +1,4 @@
+import { Segmented } from "./Segmented/Segmented";
 import { useRef, useState, useSyncExternalStore } from "react";
 import { Alg } from "cubing/alg";
 import { ArrowLeft, ChevronRight } from "lucide-react";
@@ -90,10 +91,10 @@ export function BldGuide({ onClose }: { onClose: () => void }) {
   const [method, setMethod] = useState<Method>("3-style");
   return <Modal title="BLD ガイド" onClose={onClose} className="bld-guide-modal bld-card-modal">
     <div className="bld-section">
-      <div className="segmented" role="group" aria-label="解法">
+      <Segmented role="group" aria-label="解法">
         {methods.map((item) => <button key={item} type="button" aria-pressed={method === item}
           className={method === item ? "selected" : ""} onClick={() => setMethod(item)}>{item}</button>)}
-      </div>
+      </Segmented>
       <Overview method={method} />
     </div>
   </Modal>;
@@ -151,10 +152,10 @@ export function BldSetup({ initial, onClose }: { initial?: SetupTarget; onClose:
             <section className="algorithm-cases" aria-label="手順一覧">
               {view !== "list" ? (
                 <div className="bld-section bld-guide-map">
-                  {method === "Old Pochmann 法" && <div className="segmented" role="group" aria-label="ピースの種類">
+                  {method === "Old Pochmann 法" && <Segmented role="group" aria-label="ピースの種類">
                     <button type="button" aria-pressed={orbit === "EDGES"} className={orbit === "EDGES" ? "selected" : ""} onClick={() => setOrbit("EDGES")}>エッジ</button>
                     <button type="button" aria-pressed={orbit === "CORNERS"} className={orbit === "CORNERS" ? "selected" : ""} onClick={() => setOrbit("CORNERS")}>コーナー</button>
-                  </div>}
+                  </Segmented>}
                   <BldCubeNet view={view} orbit={orbit} selection={selected?.orbit === orbit && selected.letter ? [selected.letter] : []}
                     onSelect={(letter) => choose(letterCase(method, orbit, letter))} />
                   <button type="button" onClick={(event) => choose(groups[method].at(-1)!.cases[0], event.currentTarget)}>パリティ処理</button>

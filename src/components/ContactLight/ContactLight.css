@@ -1,0 +1,71 @@
+.contact-light {
+  position: fixed;
+  inset: 0;
+  overflow: clip;
+  pointer-events: none;
+  z-index: 21;
+}
+.contact-lens {
+  position: absolute;
+  width: 346px;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  scale: 0.04;
+  opacity: 0;
+  visibility: hidden;
+  color: #ff9838;
+  backdrop-filter: var(--lens);
+  mask-image: radial-gradient(closest-side, #000 22%, transparent 98%);
+  transition: opacity 290ms var(--ease-fluid), color 320ms ease, visibility 0s 320ms;
+}
+.contact-lens::before,
+.contact-lens::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 43% 29% at 45% 56%, color-mix(in srgb, currentColor 43%, transparent), transparent),
+    radial-gradient(ellipse 35% 22% at 62% 43%, #579fff4f, transparent);
+  transform: rotate(-26deg) scale(0.92, 1.08);
+  transition: transform 680ms var(--ease-fluid);
+}
+.contact-lens::before { mix-blend-mode: multiply; }
+:root[data-theme="dark"] .contact-lens::before { mix-blend-mode: screen; }
+@media (prefers-color-scheme: dark) {
+  :root[data-theme="system"] .contact-lens::before { mix-blend-mode: screen; }
+}
+.contact-lens::after {
+  background: radial-gradient(ellipse 30% 12% at 52% 43%, #fff5, transparent);
+  transform: rotate(-38deg);
+}
+.contact-lens[data-state] { visibility: visible; }
+.contact-lens[data-state="holding"] {
+  opacity: 0.85;
+  transition: opacity 170ms ease-out, color 200ms ease;
+}
+.contact-lens[data-state="ready"],
+.contact-lens[data-state="released"] {
+  color: #00c297;
+  opacity: 1;
+  transition: color 260ms ease, opacity 220ms ease;
+}
+.contact-lens[data-state="ready"]::before { transform: rotate(-8deg) scale(1.15, 0.94); }
+.contact-lens[data-state="released"]::before { transform: rotate(12deg) scale(1.35, 1.16); }
+.contact-lens[data-state="released"]::after { transform: rotate(-18deg) translateY(-9%); }
+.contact-lens[data-state="released"] {
+  opacity: 0;
+  visibility: hidden;
+  transition: color 260ms ease, opacity 720ms var(--ease-fluid), visibility 0s 720ms;
+}
+.contact-lens[data-state="stop"] {
+  color: #397eff;
+  animation: contact-stop 850ms var(--ease-fluid) both;
+}
+@keyframes contact-stop {
+  0% { opacity: 0; scale: 0.12; }
+  19% { opacity: 0.85; scale: 0.85 0.72; }
+  100% { opacity: 0; scale: 1.9 1.6; visibility: hidden; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .contact-light { display: none; }
+}

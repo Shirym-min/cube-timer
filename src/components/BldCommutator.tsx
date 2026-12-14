@@ -1,3 +1,4 @@
+import { Segmented } from "./Segmented/Segmented";
 import { useEffect, useRef, useState } from "react";
 import { BldCubeNet, BldCubeViewToggle, type CubeView } from "./BldCubeNet";
 import { BldPlaybackCube } from "./BldPlaybackCube";
@@ -53,11 +54,11 @@ export function BldCommutator() {
   return (
     <div className="bld-section">
       <div className="bld-reference-toolbar">
-        <div className="segmented" role="group" aria-label="ピースの種類">
+        <Segmented role="group" aria-label="ピースの種類">
           {ORBITS.map((item) => <button key={item} type="button" aria-pressed={orbit === item}
             className={item === orbit ? "selected" : ""} disabled={busy}
             onClick={() => { setOrbit(item); clear(); }}>{ORBIT_LABELS[item]}</button>)}
-        </div>
+        </Segmented>
         <BldCubeViewToggle view={view} onChange={setView} views={["net", "3d"]} />
       </div>
       <p>{letters.length ? letters.join(" → ") + (letters.length === 3 ? ` → ${letters[0]}` : "") : "交換するステッカーを順番に3つ選びます。"}</p>

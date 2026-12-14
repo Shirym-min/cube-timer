@@ -1,3 +1,4 @@
+import { Segmented } from "./Segmented/Segmented";
 import { useState } from "react";
 import type { User } from "@supabase/supabase-js";
 import { auth } from "../lib/auth";
@@ -89,7 +90,7 @@ export function Account({
       }}
     >
       {!recovery && (
-        <div className="segmented">
+        <Segmented>
           <button
             type="button"
             className={mode === "login" ? "selected" : ""}
@@ -104,7 +105,7 @@ export function Account({
           >
             新規登録
           </button>
-        </div>
+        </Segmented>
       )}
       {!recovery && (
         <label>

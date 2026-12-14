@@ -36,9 +36,9 @@
   .scramble-outgoing {
     transform-origin: center bottom;
     transition:
-      transform 390ms var(--ease-fluid),
-      opacity 280ms ease-out 70ms,
-      filter 250ms ease-out 40ms;
+      transform 470ms var(--ease-fluid),
+      opacity 280ms ease-out 85ms,
+      filter 310ms ease-out 45ms;
   }
   .scramble-refresh-icon,
   .last-actions,
@@ -51,6 +51,7 @@
   .scramble-outgoing {
     transform: perspective(480px) translateX(-24px) translateZ(-42px) rotateY(-20deg);
     filter: blur(2px);
+    transition: transform 360ms var(--ease-fluid), opacity 165ms ease-out, filter 180ms ease-out;
   }
   @starting-style {
     .scramble-text:not(.loading) .scramble-sequence {

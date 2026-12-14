@@ -20,7 +20,7 @@
   --motion-press: 120ms;
   --motion-quick: 160ms;
   --motion-panel: 200ms;
-  --motion-dialog: 280ms;
+  --motion-dialog: 450ms;
   --ease-fluid: cubic-bezier(0.25, 0.1, 0.25, 1);
   --ease-settle: cubic-bezier(0.32, 0.72, 0, 1);
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);

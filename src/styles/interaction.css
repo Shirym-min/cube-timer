@@ -20,22 +20,62 @@ h1, h2, h3 { text-wrap: balance; }
 
 button { touch-action: manipulation; }
 @media (prefers-reduced-motion: no-preference) {
-  .app :is(button, .rail nav a, .action-link) {
-    transition: transform var(--motion-press) var(--ease-out);
+  .app :is(button, .action-link, .rail nav a) {
+    transition: transform 260ms var(--ease-fluid), background-color 210ms ease,
+      color 210ms ease, border-color 210ms ease;
   }
+  .app :is(button, .action-link, .rail nav a):active { transition-duration: 95ms; }
   .app :is(button, .rail nav a[href], .action-link[href]):active:not(:disabled):not(:focus-visible) {
     transform: scale(0.97);
   }
 }
 
-.app[data-pointer-motion] #main-content {
-  transition: opacity var(--motion-quick) var(--ease-out);
-}
-@media (max-width: 760px) {
+@media (prefers-reduced-motion: no-preference) {
+  .app[data-pointer-motion]:not(.is-running) #main-content {
+    transition: opacity 330ms var(--ease-fluid);
+  }
   @starting-style {
-    .app[data-pointer-motion] :is(.timer-workspace, .records-pane) { opacity: 0.85; }
+    .app[data-pointer-motion]:not(.is-running) #main-content { opacity: 0.55; }
+  }
+
+  /* Keep fixed timer and touch surfaces outside translated containers. */
+  .app[data-pointer-motion] :is(.page-heading, .session-list, .summary-strip, .stats-visuals, .practice-item) {
+    transition:
+      opacity 330ms var(--ease-fluid) var(--arrival, 0ms),
+      translate 540ms var(--ease-fluid) var(--arrival, 0ms),
+      transform var(--motion-press) var(--ease-out);
+  }
+  .session-list, .summary-strip, .practice-item { --arrival: 35ms; }
+  .stats-visuals, .practice-item:nth-child(2) { --arrival: 60ms; }
+  .practice-item:nth-child(3) { --arrival: 85ms; }
+  .practice-item:nth-child(4) { --arrival: 110ms; }
+  .practice-item:nth-child(5) { --arrival: 135ms; }
+  .practice-item:nth-child(6) { --arrival: 160ms; }
+  @starting-style {
+    .app[data-pointer-motion] :is(.page-heading, .session-list, .summary-strip, .stats-visuals, .practice-item) {
+      opacity: 0;
+      translate: 0 13px;
+    }
+  }
+  .practice-item > svg, .practice-icon { transition: transform 340ms var(--ease-out); }
+  @media (hover: hover) {
+    .practice-item:hover > svg { transform: translateX(4px); }
+    .practice-item:hover .practice-icon { transform: translateY(-2px) rotate(-5deg); }
   }
 }
-@starting-style {
-  .app[data-pointer-motion] #main-content { opacity: 0.85; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .app :is(.form-message, .pending-result, .trend-controls, .recall-answer > *,
+    .recall-controls-desktop, .algorithm-detail, .bld-guide-detail, .algorithm-result-details,
+    .timer-preferences > :not(.segmented, .timer-save), .error-banner) {
+    transition: opacity 245ms ease-out, translate 370ms var(--ease-fluid);
+  }
+  @starting-style {
+    .app :is(.form-message, .pending-result, .trend-controls, .recall-answer > *,
+      .recall-controls-desktop, .algorithm-detail, .bld-guide-detail, .algorithm-result-details,
+      .timer-preferences > :not(.segmented, .timer-save), .error-banner) {
+      opacity: 0;
+      translate: 0 7px;
+    }
+  }
 }

@@ -1,11 +1,17 @@
 .toast {
   pointer-events: none;
-  transition: opacity var(--motion-quick) var(--ease-out), transform var(--motion-quick) var(--ease-out);
+  transition: opacity 150ms ease-out;
 }
-.toast[data-visible="false"] {
-  opacity: 0;
-  transform: translate(-50%, 6px);
-}
-@media (prefers-reduced-motion: reduce) {
-  .toast[data-visible="false"] { transform: translateX(-50%); }
+.toast[data-visible="false"] { opacity: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .toast {
+    transform-origin: 50% 100%;
+    transition: opacity 240ms var(--ease-fluid), transform 430ms var(--ease-fluid);
+  }
+  .toast[data-visible="false"] {
+    transform: translate(-50%, 14px) scale(0.96, 0.89);
+    transition-duration: 190ms, 270ms;
+  }
+  .toast svg { transition: transform 390ms var(--ease-fluid); }
+  .toast[data-visible="false"] svg { transform: rotate(-16deg) scale(0.78); }
 }

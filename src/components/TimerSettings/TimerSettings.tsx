@@ -1,3 +1,4 @@
+import { Segmented } from "../Segmented/Segmented";
 import { useState } from "react";
 import { DEFAULT_SETTINGS, type Settings as Preferences } from "../../lib/model";
 import { desktopLayout, phoneLayout, mobileQuery, overlaps, statNames, visiblePanels } from "../../lib/timerLayout";
@@ -58,10 +59,10 @@ export function TimerSettings({ value, save, algorithm }: {
       setMessage("保存できません。もう一度試してください。");
     } finally { setBusy(false); }
   }}>
-    <div className="segmented" role="group" aria-label="設定項目">
+    <Segmented role="group" aria-label="設定項目">
       {sections.map(name => <button key={name} type="button" aria-pressed={section === name}
         className={section === name ? "selected" : ""} onClick={() => setSection(name)}>{name}</button>)}
-    </div>
+    </Segmented>
     {section === "計測" && <>
       <div className="inline-fields">
         <label>開始までの長押し
@@ -164,10 +165,10 @@ export function TimerSettings({ value, save, algorithm }: {
       </>}
     </>}
     {section === "配置" && <>
-      <div className="segmented" role="group" aria-label="編集する画面">
+      <Segmented role="group" aria-label="編集する画面">
         {["PC", "スマホ"].map((name, i) => <button type="button" key={name} className={phone === !!i ? "selected" : ""}
           aria-pressed={phone === !!i} onClick={() => setPhone(!!i)}>{name}</button>)}
-      </div>
+      </Segmented>
       <LayoutEditor key={layoutKey} phone={phone} layout={draft[layoutKey] ?? (phone ? phoneLayout : desktopLayout)}
         visible={visible(phone)} update={layout => set(layoutKey, layout)} />
       {!phone && toggle("showTrend", "タイムの推移グラフ")}

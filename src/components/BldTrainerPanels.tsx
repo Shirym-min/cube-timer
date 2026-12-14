@@ -1,3 +1,4 @@
+import { Segmented } from "./Segmented/Segmented";
 import { useState } from "react";
 import {
   BUFFERS, ORBITS, ORBIT_LABELS, bufferLetter, memoPreview, normalizeMemo, traceMemoSteps,
@@ -127,14 +128,14 @@ export function BldLetters({ options, onSelect }: { options: BldOptions; onSelec
   return (
     <div className="bld-section">
       <div className="bld-reference-toolbar">
-        <div className="segmented" role="group" aria-label="ピースの種類">
+        <Segmented role="group" aria-label="ピースの種類">
           {ORBITS.map((item) => (
             <button key={item} type="button" aria-pressed={orbit === item}
               className={orbit === item ? "selected" : ""} onClick={() => setOrbit(item)}>
               {ORBIT_LABELS[item]}
             </button>
           ))}
-        </div>
+        </Segmented>
         <BldCubeViewToggle view={view} onChange={setView} views={["net", "3d"]} />
       </div>
       <BldCubeNet view={view} orbit={orbit} buffer={currentBuffer}

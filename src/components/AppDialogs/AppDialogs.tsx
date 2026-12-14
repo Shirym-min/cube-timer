@@ -1,3 +1,4 @@
+import { Segmented } from "../Segmented/Segmented";
 import { Maximize2 } from "lucide-react";
 import { auth, type useAuth } from "../../lib/auth";
 import { googleClientId } from "../../lib/cloud";
@@ -55,7 +56,7 @@ export function AppDialogs({
         <Modal title="アカウントと同期" onClose={() => setModal(null)}>
           <div className="stack">
             {auth && googleClientId && (
-              <div className="segmented" role="group" aria-label="アカウントと同期">
+              <Segmented role="group" aria-label="アカウントと同期">
                 <button
                   type="button"
                   className={accountPanel === "login" ? "selected" : ""}
@@ -72,7 +73,7 @@ export function AppDialogs({
                 >
                   Google Drive
                 </button>
-              </div>
+              </Segmented>
             )}
             {accountPanel === "login" ? (
               <Account

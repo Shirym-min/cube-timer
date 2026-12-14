@@ -25,6 +25,11 @@
     padding-block: 28px;
   }
   .timer-readout { grid-row: 2; }
+  /* Keep the readout still when the last solve controls appear. */
+  .timer-layout:not([data-custom]) .timer-details:not(:has(.last-solve-tray, .unsaved))::after {
+    content: "";
+    height: 42px;
+  }
   .timer-details {
     grid-row: 3;
     align-self: start;
@@ -49,10 +54,12 @@
 .timer-stage.ready .timer-status,
 .timer-stage.ready .timer-digits {
   color: #188561;
+  color: light-dark(#107053, #5fe1b5);
 }
 .timer-stage.holding .timer-status,
 .timer-stage.holding .timer-digits {
   color: #c28221;
+  color: light-dark(#a5600e, #ffc274);
 }
 .timer-touch {
   width: 100%;
@@ -311,3 +318,9 @@
   scale: min(var(--digit-scale, 1), var(--fit, 2));
 }
 .timer-touch { overflow-x: clip; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .timer-digits { transition: transform 520ms var(--ease-fluid); }
+  .holding .timer-digits { transform: scale(0.966); transition-duration: var(--hold-duration); }
+  .ready .timer-digits { transform: scale(0.988); }
+}

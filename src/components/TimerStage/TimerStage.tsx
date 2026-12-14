@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState, type MouseEvent, type PointerEvent } from "react";
 import { Keyboard, Maximize2, Minimize2 } from "lucide-react";
+import { ContactLight } from "../ContactLight/ContactLight";
 import { LastSolveActions } from "../LastSolveActions/LastSolveActions";
 import { useTimer, type Phase } from "../../lib/useTimer";
 import {
@@ -59,6 +60,7 @@ export function TimerStage({
     onFinish,
   );
   const touchRef = useRef<HTMLDivElement>(null);
+  const contact = useRef<HTMLDivElement>(null);
   const surfacePress = useRef<{ id: number; x: number; y: number } | null>(null);
   const [stopPointer, setStopPointer] = useState<number | null>(null);
   const running = timer.phase === "running";
@@ -78,7 +80,7 @@ export function TimerStage({
     return () => { window.removeEventListener('resize', position); };
   }, [timer.phase, timer.inspecting]);
   useLayoutEffect(() => {
-    if (timer.phase === "stopped") surfacePress.current = null;
+    if (timer.phase === "stopped" || timer.phase === "idle") surfacePress.current = null;
     onPhase(timer.inspecting ? "inspection" : timer.phase);
   }, [timer.phase, timer.inspecting, onPhase]);
   const precision = settings.precision,
@@ -117,8 +119,17 @@ export function TimerStage({
 
   function movePress(event: PointerEvent<HTMLDivElement>) {
     const start = surfacePress.current;
-    if (event.pointerType !== "touch" || start?.id !== event.pointerId || running || timer.inspecting) return;
-    if (Math.hypot(event.clientX - start.x, event.clientY - start.y) > 44) cancelPress(event);
+    if (start?.id !== event.pointerId || running) return;
+    const dx = event.clientX - start.x;
+    const dy = event.clientY - start.y;
+    const distance = Math.hypot(dx, dy);
+    const limit = 44;
+    const factor = Math.min(1, limit / (distance || 1));
+    if (contact.current) {
+      contact.current.style.left = start.x + dx * factor + "px";
+      contact.current.style.top = start.y + dy * factor + "px";
+    }
+    if (distance > limit) cancelPress(event);
   }
 
   function release(event: PointerEvent<HTMLDivElement>) {
@@ -139,6 +150,8 @@ export function TimerStage({
 
   return (
     <>
+      <ContactLight start={contact} phase={timer.phase} inspecting={timer.inspecting}
+        hold={settings.hold} press={surfacePress} clock={touchRef} />
       <section className={`timer-stage ${timer.phase} ${timer.inspecting ? "inspecting" : ""}`} aria-label="タイマー">
         {(enabled || stopSurface) && (
           <div
@@ -189,6 +202,7 @@ export function TimerStage({
           <div
             className="timer-touch"
             ref={touchRef}
+            style={{ "--hold-duration": `${settings.hold}ms` } as React.CSSProperties}
             role="button"
             aria-disabled={!enabled && timer.phase !== "running"}
             tabIndex={0}

@@ -10,20 +10,22 @@
   color: var(--text);
   box-shadow: 0 8px 32px #10244824;
   max-width: calc(100vw - 32px);
+  height: min(400px, var(--hint-available-height, calc(100dvh - 32px)));
 }
 .hint-popover[data-pointer-motion] {
-  --hint-rest: scale(0.82);
-  --hint-travel: 360ms;
+  --hint-rest: scale(0.84, 0.76);
+  --hint-travel: 440ms;
+  --hint-exit: 230ms;
   opacity: 0;
   transform: var(--hint-rest);
   pointer-events: none;
-  transition: opacity var(--motion-quick) var(--ease-settle),
-    transform var(--motion-quick) var(--ease-settle);
+  transition: opacity var(--hint-exit) var(--ease-fluid),
+    transform var(--hint-exit) var(--ease-fluid);
   transition:
-    opacity var(--motion-quick) var(--ease-settle),
-    transform var(--motion-quick) var(--ease-settle),
-    display var(--motion-quick) allow-discrete,
-    overlay var(--motion-quick) allow-discrete;
+    opacity var(--hint-exit) var(--ease-fluid),
+    transform var(--hint-exit) var(--ease-fluid),
+    display var(--hint-exit) allow-discrete,
+    overlay var(--hint-exit) allow-discrete;
 }
 .hint-popover[data-pointer-motion]:popover-open {
   opacity: 1;
@@ -39,7 +41,7 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .hint-popover[data-pointer-motion] { --hint-rest: none; }
+  .hint-popover[data-pointer-motion] { --hint-rest: none; --hint-exit: 110ms; }
   .hint-popover[data-pointer-motion]:popover-open {
     transition-duration: var(--motion-quick);
   }

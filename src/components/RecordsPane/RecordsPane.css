@@ -226,3 +226,12 @@
   .mobile-records .records-table td button::after { content: ""; position: absolute; inset: 0; }
   .mobile-records .records-table td:last-child::before { content: attr(data-label) " "; }
 }
+
+@media (prefers-reduced-motion: no-preference) {
+  .records-table tr.latest {
+    animation: record-arrive 510ms var(--ease-fluid) 85ms backwards;
+  }
+}
+@keyframes record-arrive {
+  from { opacity: 0; translate: 0 -6px; }
+}

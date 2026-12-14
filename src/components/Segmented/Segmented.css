@@ -1,0 +1,27 @@
+.segmented {
+  position: relative;
+  isolation: isolate;
+}
+.segmented[data-marker]::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: -1;
+  width: var(--segment-width);
+  height: var(--segment-height);
+  transform: translate(var(--segment-x), var(--segment-y));
+  border-radius: 7px;
+  background: var(--surface);
+  box-shadow: 0 1px 5px #14244710;
+  pointer-events: none;
+}
+.segmented[data-marker] > button.selected {
+  background: transparent;
+  box-shadow: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .segmented[data-marker]::before {
+    transition: transform 365ms var(--ease-fluid), width 325ms var(--ease-fluid), height 325ms var(--ease-fluid);
+  }
+}

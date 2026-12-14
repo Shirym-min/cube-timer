@@ -61,7 +61,6 @@
 .timer-layout[data-custom] .timer-details { grid-row: 3; }
 .timer-layout[data-custom] .timer-stage.manual-stage { padding: 44px 8px 8px; justify-content: safe center; }
 .timer-layout[data-custom] .timer-stage:is(.inspecting, .running) { overflow: visible; z-index: 5; container-type: normal; }
-.is-running .timer-layout[data-custom] :is(.scramble-main, .diagram-panel, .quick-stats) { visibility: hidden; }
 @media (max-width: 760px) {
   .app .timer-layout[data-custom] { padding: 2px; height: calc(100dvh - 160px); min-height: 360px; }
   .timer-layout[data-custom] .mobile-quick-stats { grid-template-columns: repeat(auto-fit, minmax(min(85px, 100%), 1fr)); }
@@ -70,6 +69,6 @@
 /* Restore scrolling only once the readout has returned to its panel. */
 @media (prefers-reduced-motion: no-preference) {
   .timer-layout[data-custom] .timer-stage:not(.manual-stage, .running, .inspecting) {
-    transition: overflow var(--motion-panel) step-end allow-discrete;
+    transition: overflow var(--clock-travel) step-end allow-discrete;
   }
 }

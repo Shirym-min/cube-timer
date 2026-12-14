@@ -31,7 +31,10 @@
 }
 .rail nav {
   display: grid;
-  gap: 8px;
+  position: relative;
+  isolation: isolate;
+  --gap: 5px;
+  gap: var(--gap);
 }
 .rail nav a,
 .rail-bottom > button {
@@ -59,7 +62,7 @@
   font-size: 12px;
 }
 @media (hover: hover) and (pointer: fine) {
-  .rail nav a[href]:hover,
+  .rail nav a[href]:not(.active):hover,
   .action-link[href]:hover {
     color: var(--accent-ink);
     background: var(--accent-soft);
@@ -72,17 +75,16 @@
 }
 .rail nav a.active {
   color: var(--accent-ink);
-  background: var(--accent-soft);
   font-weight: 600;
-  position: relative;
 }
-.rail nav a.active:before {
+.nav-marker::before {
   position: absolute;
   content: "";
   width: 3px;
   height: 18px;
   background: var(--accent);
-  left: -12px;
+  top: 13px;
+  left: -11px;
   border-radius: 0 2px 2px 0;
 }
 .rail-bottom {
@@ -142,8 +144,8 @@
     gap: 4px;
     padding-inline: 3px;
   }
-  .rail nav a.active:before {
-    left: -10px;
+  .nav-marker::before {
+    left: -9px;
   }
 }
 
@@ -190,7 +192,7 @@
   .rail-bottom > button span {
     display: block;
   }
-  .rail nav a.active:before {
+  .nav-marker::before {
     display: none;
   }
   .rail-bottom {
@@ -201,8 +203,21 @@
   }
 }
 
-.rail nav {
-  gap: 5px;
+.nav-marker {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 44px;
+  z-index: -1;
+  border-radius: 7px;
+  background: var(--accent-soft);
+  transform: translateY(calc(var(--index) * (100% + var(--gap))));
+}
+@media (prefers-reduced-motion: no-preference) {
+  .app[data-pointer-motion] .nav-marker {
+    transition: transform 490ms var(--ease-fluid);
+  }
+  .rail nav a svg { transition: scale 420ms var(--ease-fluid); }
+  .rail nav a.active svg { scale: 1.08; }
 }
 
 @media (max-width: 760px) {
@@ -232,7 +247,7 @@
     justify-content: flex-start;
   }
   .app .rail :is(.brand, .rail-caption, .nav-shortcut, .rail-bottom > button:first-child) { display: none; }
-  .app .rail nav { display: grid; width: auto; gap: 2px; }
+  .app .rail nav { display: grid; width: auto; --gap: 2px; gap: var(--gap); }
   .app .rail :is(nav a, .rail-bottom > button) {
     min-width: 44px;
     min-height: 44px;
@@ -241,7 +256,7 @@
     justify-content: center;
     align-items: center;
   }
-  .app .rail nav a.active:before { display: block; left: -4px; }
+  .app .nav-marker::before { display: block; left: -3px; }
   .app .rail-bottom { display: grid; padding: 0; }
   .app.focus-mode .rail { display: none; }
 }
@@ -267,6 +282,11 @@
 
 @media (max-width: 760px) and (orientation: portrait), (max-width: 760px) and (min-height: 541px) {
   .rail { justify-content: stretch; }
+  .nav-marker {
+    width: calc(100% / var(--count));
+    height: 100%;
+    transform: translateX(calc(var(--index) * 100%));
+  }
   .rail nav { flex: 4; gap: 0; }
   .rail nav a, .rail-bottom > button:last-child {
     flex: 1;

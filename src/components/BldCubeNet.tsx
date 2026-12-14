@@ -1,3 +1,4 @@
+import { Segmented } from "./Segmented/Segmented";
 import { useRef, useState, type CSSProperties, type PointerEvent } from "react";
 import { FACES, ORBITS, cubeNetCells, speffzSticker, type CubeFace, type MemoFrame, type Orbit } from "../lib/bld";
 
@@ -12,10 +13,10 @@ export function BldCubeViewToggle<View extends CubeView | "list">({ view, onChan
   disabled?: boolean;
 }) {
   const labels = { list: "一覧", ...cubeViews };
-  return <div className="segmented" role="group" aria-label="表示形式">
+  return <Segmented role="group" aria-label="表示形式">
     {views.map((item) => <button key={item} type="button" disabled={disabled} aria-pressed={view === item}
       className={view === item ? "selected" : ""} onClick={() => onChange(item)}>{labels[item]}</button>)}
-  </div>;
+  </Segmented>;
 }
 
 export function BldCubeNet({ orbit, frame, selection = [], onSelect, disabled, view = "net", buffer }: {

@@ -64,7 +64,7 @@ export function Hint({
       : `${x}px ${y - b.height - 8}px`;
     p.style.top = above ? "auto" : `${b.bottom + 8}px`;
     p.style.bottom = above ? `${innerHeight - b.top + 8}px` : "auto";
-    p.style.maxHeight = `${Math.max(120, above ? b.top - 24 : innerHeight - b.bottom - 24)}px`;
+    p.style.setProperty("--hint-available-height", `${Math.max(0, above ? b.top - 24 : innerHeight - b.bottom - 24)}px`);
   }
   useEffect(() => {
     const p = popover.current;

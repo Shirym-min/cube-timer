@@ -1,24 +1,49 @@
-/* The running timer stays interactive while its surrounding workspace recedes. */
-.timer-touch { transition: transform var(--motion-panel) var(--ease-out); }
 .timer-stage.running .timer-touch,
 .timer-stage.inspecting .timer-touch { position: relative; z-index: 8; transform: translate(var(--timer-shift-x, 0), var(--timer-shift-y, 0)); }
-.app .rail, .app .topbar, .app .mobile-tabs, .app .scramble-panel,
-.app .records-pane, .app .trend-panel, .app .mobile-quick-stats, .app .app-footer,
-.timer-stage .timer-status, .timer-stage .quick-stats, .timer-stage .timer-tools {
-  transition: opacity var(--motion-quick) var(--ease-out), visibility 0s;
-}
-.is-running .rail, .is-running .topbar, .is-running .mobile-tabs, .is-running .scramble-panel,
-.is-running .records-pane, .is-running .trend-panel, .is-running .mobile-quick-stats, .is-running .app-footer,
-.is-running .timer-stage .timer-status,
-.is-running .timer-stage .quick-stats, .is-running .timer-stage .timer-tools {
-  opacity: 0; visibility: hidden; pointer-events: none;
-  transition-delay: 0s, var(--motion-quick);
-}
 @media (orientation: landscape) and (max-height: 540px) and (pointer: coarse) {
   .timer-stage:is(.running, .inspecting) .timer-touch { transform: none; }
 }
-@media (prefers-reduced-motion: reduce) {
-  .timer-touch, .app .rail, .app .topbar, .app .mobile-tabs, .app .scramble-panel,
-  .app .records-pane, .app .trend-panel, .app .mobile-quick-stats, .app .app-footer,
-  .timer-stage .timer-status, .timer-stage .quick-stats, .timer-stage .timer-tools { transition: none; }
+/* The running timer stays interactive while its surrounding workspace recedes. */
+.is-running :is(.rail, .topbar, .mobile-tabs, .scramble-panel, .records-pane, .trend-panel, .mobile-quick-stats, .app-footer),
+.is-running .timer-stage :is(.timer-status, .quick-stats, .timer-tools),
+.is-running .timer-layout[data-custom] :is(.scramble-main, .diagram-panel, .quick-stats) {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .timer-touch { transition: transform var(--clock-travel) var(--ease-fluid); }
+  .timer-stage { --clock-travel: 510ms; }
+  .timer-stage:is(.running, .inspecting) { --clock-travel: 460ms; }
+  .scramble-panel, .scramble-main, .timer-tools { --retreat: 0 -10px; }
+  .quick-stats, .mobile-quick-stats, .diagram-panel, .trend-panel { --retreat: 0 8px; --return-delay: 45ms; }
+  .records-pane { --return-delay: 75ms; }
+  .app :is(.rail, .topbar, .mobile-tabs, .scramble-panel, .records-pane, .trend-panel, .mobile-quick-stats, .app-footer),
+  .timer-stage :is(.timer-status, .quick-stats, .timer-tools),
+  .app .timer-layout[data-custom] :is(.scramble-main, .diagram-panel, .quick-stats) {
+    transition:
+      opacity 380ms var(--ease-fluid) var(--return-delay, 0ms),
+      translate 560ms var(--ease-fluid) var(--return-delay, 0ms),
+      visibility 0s;
+  }
+  .is-running :is(.rail, .topbar, .mobile-tabs, .scramble-panel, .records-pane, .trend-panel, .mobile-quick-stats, .app-footer),
+  .is-running .timer-stage :is(.timer-status, .quick-stats, .timer-tools),
+  .is-running .timer-layout[data-custom] :is(.scramble-main, .diagram-panel, .quick-stats) {
+    translate: var(--retreat, none);
+    transition: opacity 285ms var(--ease-fluid), translate 400ms var(--ease-fluid), visibility 0s 285ms;
+  }
+
+  /* In portrait the scramble wrapper has display: contents. */
+  @media (max-width: 760px) and (orientation: portrait), (max-width: 760px) and (min-height: 541px) {
+    .mobile-timer:not([data-custom]) :is(.scramble-main, .diagram-panel) {
+      transition: height 240ms var(--ease-fluid), opacity 380ms var(--ease-fluid), translate 560ms var(--ease-fluid), visibility 0s;
+    }
+    .is-running .mobile-timer:not([data-custom]) :is(.scramble-main, .diagram-panel) {
+      opacity: 0;
+      translate: var(--retreat);
+      visibility: hidden;
+      transition-duration: 240ms, 285ms, 400ms, 0s;
+      transition-delay: 0s, 0s, 0s, 285ms;
+    }
+  }
 }

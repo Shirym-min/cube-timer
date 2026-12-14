@@ -15,6 +15,11 @@ export function Sidebar({ page, locked, followPage, openHelp, openSettings }: {
   openHelp: () => void;
   openSettings: () => void;
 }) {
+  const selected = destinations.findIndex(([key]) =>
+    page === key ||
+    (key === "stats" && page === "stats-records") ||
+    (key === "practice" && isToolPage(page))
+  );
   return (
     <aside className="rail">
       <a
@@ -30,10 +35,9 @@ export function Sidebar({ page, locked, followPage, openHelp, openSettings }: {
 
       </a>
       <nav aria-label="メインナビゲーション">
-        {destinations.map(([key, label, Icon, shortcut]) => {
-          const active = page === key ||
-            (key === "stats" && page === "stats-records") ||
-            (key === "practice" && isToolPage(page));
+        <div className="nav-marker" aria-hidden="true" style={{ "--index": selected, "--count": destinations.length } as React.CSSProperties} />
+        {destinations.map(([key, label, Icon, shortcut], index) => {
+          const active = index === selected;
           return (
             <a
               key={key}

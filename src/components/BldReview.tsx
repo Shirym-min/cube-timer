@@ -1,3 +1,4 @@
+import { Segmented } from "./Segmented/Segmented";
 import { useMemo, useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { BldHighlightCube } from "./BldHighlightCube";
@@ -18,7 +19,7 @@ export function BldReview({ options, steps }: {
 
   return (
     <div className="bld-section">
-      <div className="segmented" role="group" aria-label="振り返るピース">
+      <Segmented role="group" aria-label="振り返るピース">
         {ORBITS.map((item) => (
           <button key={item} type="button" aria-pressed={orbit === item}
             className={orbit === item ? "selected" : ""}
@@ -26,7 +27,7 @@ export function BldReview({ options, steps }: {
             {ORBIT_LABELS[item]}
           </button>
         ))}
-      </div>
+      </Segmented>
       {current ? (
         <>
           <div className="bld-review-controls">

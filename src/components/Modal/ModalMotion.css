@@ -1,30 +1,44 @@
 dialog[open] {
-  --dialog-rest: none;
   opacity: 1;
-  transform: none;
-  transition: opacity var(--motion-dialog) var(--ease-settle),
-    transform var(--motion-dialog) var(--ease-settle);
+  transform-origin: 50% 100%;
+  transition: opacity 180ms ease-out, transform var(--motion-dialog) var(--ease-fluid);
 }
 dialog[open]::backdrop {
-  opacity: 1;
-  transition: opacity var(--motion-dialog) var(--ease-settle);
-}
-@media (prefers-reduced-motion: no-preference) {
-  dialog[open] { --dialog-rest: translateY(8px) scale(0.97); }
+  opacity: var(--shade, 1);
+  transition: opacity 360ms var(--ease-fluid);
 }
 dialog[open][data-closing] {
   opacity: 0;
-  transform: var(--dialog-rest);
-  transition-duration: var(--motion-quick);
+  transition: opacity 210ms ease-in 55ms, transform 285ms cubic-bezier(.4, 0, .6, 1);
 }
 dialog[open][data-closing]::backdrop {
   opacity: 0;
-  transition-duration: var(--motion-quick);
+  transition-duration: 270ms;
 }
 @starting-style {
-  dialog[open] {
-    opacity: 0;
-    transform: var(--dialog-rest);
+  dialog[open], dialog[open]::backdrop { opacity: 0; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  dialog[open]::backdrop {
+    backdrop-filter: blur(4px) saturate(0.88);
   }
-  dialog[open]::backdrop { opacity: 0; }
+  .modal-header::before {
+    transition: transform 340ms var(--ease-fluid), background-color 240ms ease;
+  }
+  [data-dragging] > .modal-header::before {
+    transform: scaleX(1.22);
+    background: var(--muted);
+  }
+  .modal-body {
+    transition: translate 520ms var(--ease-fluid), opacity 320ms var(--ease-fluid) 65ms;
+  }
+  @starting-style {
+    .modal-body { translate: 0 14px; opacity: 0; }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  dialog[open], dialog[open]::backdrop,
+  dialog[open][data-closing], dialog[open][data-closing]::backdrop {
+    transition: opacity 110ms ease-out;
+  }
 }

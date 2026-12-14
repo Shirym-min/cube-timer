@@ -137,3 +137,30 @@
   .mobile-tabs { display: none; }
   .page-content { padding: 12px; }
 }
+
+@media (max-width: 760px) and (prefers-reduced-motion: no-preference) {
+  .mobile-tabs.timer-tabs {
+    position: relative;
+    --tab-width: 55px;
+    --tab-gap: 25px;
+    gap: var(--tab-gap);
+  }
+  .mobile-tabs.timer-tabs button { min-width: var(--tab-width); border-bottom-color: transparent; }
+  .mobile-tabs.timer-tabs::after {
+    content: "";
+    position: absolute;
+    left: 18px;
+    bottom: 0;
+    width: var(--tab-width);
+    height: 2px;
+    background: var(--accent-ink);
+    transition: transform 440ms var(--ease-fluid);
+  }
+  .mobile-tabs:has(button:nth-child(2).selected)::after {
+    transform: translateX(calc(100% + var(--tab-gap)));
+  }
+  @starting-style {
+    .app[data-pointer-motion] .mobile-records .records-pane { opacity: 0; translate: 10px 0; }
+    .app[data-pointer-motion] .mobile-timer .scramble-main { opacity: 0; translate: -10px 0; }
+  }
+}

@@ -408,6 +408,7 @@
     width: min(540px, calc(100% - 16px));
     max-height: calc(84dvh - env(safe-area-inset-bottom));
     max-height: min(680px, calc(84dvh - env(safe-area-inset-bottom)));
+    height: min(560px, calc(84dvh - env(safe-area-inset-bottom)));
     margin: auto auto max(8px, env(safe-area-inset-bottom));
     border-radius: 16px;
   }
@@ -432,12 +433,6 @@
 .app:not([data-pointer-motion]) .algorithm-modal[open],
 .app:not([data-pointer-motion]) .algorithm-modal[open]::backdrop {
   transition: none;
-}
-
-@media (max-width: 760px) and (prefers-reduced-motion: no-preference) {
-  .app[data-pointer-motion] .algorithm-modal[open] {
-    --dialog-rest: translateY(16px);
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {

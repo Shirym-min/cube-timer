@@ -68,9 +68,6 @@
 }
 
 @media (max-width: 760px) {
-  .app[data-pointer-motion] .timer-workspace {
-    transition: opacity var(--motion-quick) var(--ease-out);
-  }
   .mobile-timer .timer-workspace {
     display: grid;
     grid-template-columns: minmax(0, 1fr) clamp(110px, 34vw, 146px);

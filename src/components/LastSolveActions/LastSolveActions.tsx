@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState, type PointerEvent } from "react";
 import { ChevronUp, Pencil, Trash2 } from "lucide-react";
+import { useSpring } from "../../lib/useSpring";
 import { formatResult, type Settings, type Solve } from "../../lib/model";
 
 type Props = {
@@ -16,6 +17,7 @@ export function LastSolveActions({ solve, precision, timed, patch, edit, remove 
   const [confirm, setConfirm] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const actionsId = useId();
+  const slide = useSpring();
   const sheet = useRef<HTMLDivElement>(null);
   const handle = useRef<HTMLButtonElement>(null);
   const plusTwoButton = useRef<HTMLButtonElement>(null);
@@ -53,6 +55,10 @@ export function LastSolveActions({ solve, precision, timed, patch, edit, remove 
   }, []);
 
   function setExpanded(next: boolean) {
+    slide.stop();
+    sheet.current?.removeAttribute("data-settling");
+    sheet.current?.removeAttribute("data-dragging");
+    sheet.current?.style.removeProperty("transform");
     setOpen(next);
     if (!next) setConfirm(false);
   }
@@ -61,6 +67,7 @@ export function LastSolveActions({ solve, precision, timed, patch, edit, remove 
     if (!e.isPrimary || e.button !== 0 || !sheet.current) return;
     const panel = sheet.current;
     const offset = new DOMMatrixReadOnly(getComputedStyle(panel).transform).m42;
+    slide.grab(offset);
     gesture.current = {
       id: e.pointerId,
       x: e.clientX,
@@ -92,7 +99,8 @@ export function LastSolveActions({ solve, precision, timed, patch, edit, remove 
     }
     const position = drag.offset + dy;
     const edge = Math.max(0, Math.min(drag.travel, position));
-    sheet.current.style.transform = `translateY(${edge + (position - edge) * 0.18}px)`;
+    slide.track(edge + (position - edge) * 0.18);
+    sheet.current.style.transform = `translateY(${slide.value}px)`;
     const dt = e.timeStamp - drag.lastTime;
     if (dt > 0 && e.clientY !== drag.lastY) {
       drag.velocity = (e.clientY - drag.lastY) / dt;
@@ -105,15 +113,28 @@ export function LastSolveActions({ solve, precision, timed, patch, edit, remove 
     const drag = gesture.current;
     if (!drag || drag.id !== e.pointerId || !sheet.current) return;
     gesture.current = null;
+    let next = open;
     if (!cancelled && drag.vertical) {
       const distance = (e.clientY - drag.y) * (open ? 1 : -1);
       const velocity = (e.timeStamp - drag.lastTime < 90 ? drag.velocity : 0) * (open ? 1 : -1);
-      if (distance >= 24 || (distance >= 12 && velocity >= 0.55)) setExpanded(!open);
+      if (distance >= 24 || (distance >= 12 && velocity >= 0.55)) next = !open;
     }
-    if (!cancelled && !drag.moved) setExpanded(!open);
-    sheet.current.removeAttribute("data-tracking");
-    sheet.current.removeAttribute("data-dragging");
-    sheet.current.style.removeProperty("transform");
+    if (!cancelled && !drag.moved) next = !open;
+    setOpen(next);
+    if (!next) setConfirm(false);
+    const panel = sheet.current;
+    panel.removeAttribute("data-tracking");
+    panel.toggleAttribute("data-settling", true);
+    const target = next ? 0 : drag.travel;
+    slide.to(target, y => {
+      panel.style.transform = `translateY(${y}px)`;
+      if (y === target) {
+        void getComputedStyle(panel).transform;
+        panel.removeAttribute("data-settling");
+        panel.removeAttribute("data-dragging");
+        panel.style.removeProperty("transform");
+      }
+    });
   }
 
   return (
@@ -123,7 +144,9 @@ export function LastSolveActions({ solve, precision, timed, patch, edit, remove 
         className="last-solve-sheet"
         data-open={open || undefined}
         onKeyDown={(e) => {
-          if (e.key !== "Escape" || !open) return;
+          if (e.key !== "Escape" || (!open && !gesture.current)) return;
+          gesture.current = null;
+          sheet.current?.removeAttribute("data-tracking");
           e.stopPropagation();
           setExpanded(false);
           handle.current?.focus();
