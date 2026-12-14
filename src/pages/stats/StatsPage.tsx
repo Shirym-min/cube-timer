@@ -1,4 +1,5 @@
-import { ChevronRight, Download } from "lucide-react";
+import { useState } from "react";
+import { ChevronRight, Download, Settings2 } from "lucide-react";
 import { Chart } from "../../components/Chart/Chart";
 import { TimeDistribution } from "../../components/TimeDistribution/TimeDistribution";
 import { csvCell, download } from "../../lib/import";
@@ -19,6 +20,7 @@ export function StatsPage({
   setEditing: (solve: Solve) => void;
   showRecords: () => void;
 }) {
+  const [showChartSettings, setShowChartSettings] = useState(true);
   const {
     analysisSolves, statsRecords, statsRangeInvalid, measures, statsFormat, bestMulti,
     finite, best, mean, statsFrom, setStatsFrom, statsTo, setStatsTo,
@@ -156,8 +158,12 @@ export function StatsPage({
           <section className="stats-chart">
             <div className="panel-heading">
               <h2>タイムの推移</h2>
+              <button className="text-button" aria-expanded={showChartSettings}
+                onClick={() => setShowChartSettings(!showChartSettings)}>
+                <Settings2 size={16} aria-hidden="true" />グラフ設定
+              </button>
             </div>
-            <div className="trend-controls">
+            {showChartSettings && <div className="trend-controls">
               <label>
                 表示する記録数
                 <input type="number" min="1" max="1000000" inputMode="numeric"
@@ -178,7 +184,7 @@ export function StatsPage({
                   ))}
                 </select>
               </label>
-            </div>
+            </div>}
             <Chart solves={analysisSolves} large
               limit={Math.max(1, Math.min(1000000, Number(chartLimit) || 100))}
               end={chartEnd ? Math.min(analysisSolves.length, Math.max(1, Number(chartEnd) || analysisSolves.length)) : analysisSolves.length}

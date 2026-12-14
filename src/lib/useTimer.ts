@@ -30,13 +30,13 @@ export function useTimer(
     r.current.phase = p;
     setPhase(p);
   }
-  function finish(dnf = false) {
+  function finish() {
     const s = r.current,
       ms = Math.floor(performance.now() - s.start);
     setElapsed(ms);
     s.pressed = false;
     change("stopped");
-    callback.current(ms, dnf ? "DNF" : s.penalty, [...s.splits]);
+    callback.current(ms, s.penalty, [...s.splits]);
   }
   function down() {
     if (options.current.sound) {
@@ -103,8 +103,8 @@ export function useTimer(
     setParts([]);
     change("idle");
   }
-  const actions = useRef({ down, up, finish, reset, cancelHold });
-  actions.current = { down, up, finish, reset, cancelHold };
+  const actions = useRef({ down, up, reset, cancelHold });
+  actions.current = { down, up, reset, cancelHold };
   useEffect(() => {
     const editable = (t: EventTarget | null) =>
       t instanceof HTMLElement &&
@@ -112,16 +112,13 @@ export function useTimer(
         "input,textarea,select,button,a,dialog,[contenteditable=true]",
       );
     const keydown = (e: KeyboardEvent) => {
-      if (
-        r.current.phase === "running" &&
-        !e.repeat &&
-        !e.ctrlKey &&
-        !e.metaKey &&
-        !e.altKey &&
-        !editable(e.target)
-      ) {
+      if (r.current.phase === "running") {
         e.preventDefault();
-        actions.current.finish();
+        e.stopImmediatePropagation();
+        if (e.repeat) return;
+        // Use the same split progression as taps, ignoring key auto-repeat.
+        actions.current.down();
+        actions.current.up();
         return;
       }
       if (e.ctrlKey || e.metaKey || e.altKey) return;
@@ -132,10 +129,7 @@ export function useTimer(
       }
       if (e.repeat) return;
       if (e.code === "Escape") {
-        if (r.current.phase === "running") {
-          e.preventDefault();
-          actions.current.finish(true);
-        } else if (r.current.inspecting || r.current.phase === "ready" || r.current.phase === "holding") {
+        if (r.current.inspecting || r.current.phase === "ready" || r.current.phase === "holding") {
           e.preventDefault();
           actions.current.reset();
         }
@@ -149,11 +143,11 @@ export function useTimer(
       }
     };
     const blur = () => actions.current.cancelHold();
-    window.addEventListener("keydown", keydown);
+    window.addEventListener("keydown", keydown, true);
     window.addEventListener("keyup", keyup);
     window.addEventListener("blur", blur);
     return () => {
-      window.removeEventListener("keydown", keydown);
+      window.removeEventListener("keydown", keydown, true);
       window.removeEventListener("keyup", keyup);
       window.removeEventListener("blur", blur);
     };

@@ -26,6 +26,7 @@ type Props = {
   best: number | null;
   focus: boolean;
   setFocus: (f: boolean) => void;
+  separateStats?: boolean;
   manualMode?: () => void;
 };
 export function TimerStage({
@@ -44,6 +45,7 @@ export function TimerStage({
   best,
   focus,
   setFocus,
+  separateStats,
   manualMode,
 }: Props) {
   const timer = useTimer(
@@ -81,21 +83,13 @@ export function TimerStage({
   }, [timer.phase, timer.inspecting, onPhase]);
   const precision = settings.precision,
     timed = !["333fm", "333mbf"].includes(event);
-  const statsFormat = (n: number | null) =>
-    event === "333fm"
-      ? n === null
-        ? "—"
-        : Number.isFinite(n)
-          ? n.toFixed(2)
-          : "DNF"
-      : formatTime(n, precision);
   const showClock = timer.phase === "running" && !settings.hideRunning;
   const timeDisplay = timer.inspecting
     ? timer.elapsed >= 17000
       ? "DNF"
       : timer.elapsed >= 15000
         ? "+2"
-        : String(Math.ceil((15000 - timer.elapsed) / 1000))
+        : String(settings.inspectionClock === "elapsed" ? Math.floor(timer.elapsed / 1000) : Math.ceil((15000 - timer.elapsed) / 1000))
     : timer.phase === "running"
       ? "計測中"
       : formatTime(timer.elapsed, precision);
@@ -189,7 +183,8 @@ export function TimerStage({
             {focus ? <Minimize2 size={18} /> : <Maximize2 size={18} />}
           </button>
         </div>
-        <div className="timer-readout">
+        <div className="timer-readout" data-size={settings.digitSize}
+          data-font={settings.digitFont} data-decimals={settings.decimals}>
           <span className="sr-only" aria-live="polite">{status}</span>
           <div
             className="timer-touch"
@@ -199,13 +194,13 @@ export function TimerStage({
             tabIndex={0}
             aria-label="長押しして離すと計測開始。計測中はどのキーでも停止"
             onKeyDown={(e) => {
-              if (e.code === "Enter" && !e.repeat) {
+              if (e.code === "Enter" && !e.repeat && !running) {
                 e.preventDefault();
                 timer.down();
               }
             }}
             onKeyUp={(e) => {
-              if (e.code === "Enter") {
+              if (e.code === "Enter" && !running) {
                 e.preventDefault();
                 timer.up();
               }
@@ -213,7 +208,7 @@ export function TimerStage({
             {...gestures}
           >
             {showClock ? (
-              <RunningTime startedAt={timer.startedAt} precision={precision} />
+              <RunningTime startedAt={timer.startedAt} precision={precision} display={settings.runningPrecision} />
             ) : (
               <TimerDigits value={timeDisplay} />
             )}
@@ -242,23 +237,7 @@ export function TimerStage({
               remove={remove}
             />
           )}
-          <div className="quick-stats">
-            {[
-              ["ベスト", best],
-              ["mo3", average(solves, 3)],
-              ["ao5", average(solves, 5)],
-              ["ao12", average(solves, 12)],
-            ]
-              .filter(
-                (_, i) => event !== "333mbf" && (event !== "333fm" || i < 2),
-              )
-              .map(([label, value]) => (
-                <div key={String(label)}>
-                  <span>{label}</span>
-                  <strong>{statsFormat(value as number | null)}</strong>
-                </div>
-              ))}
-          </div>
+          {!separateStats && <QuickStats {...{ settings, event, best, solves }} />}
         </div>
       </section>
     </>
@@ -267,29 +246,51 @@ export function TimerStage({
 
 function RunningTime({
   startedAt,
+  display,
   precision,
 }: {
   startedAt: number;
+  display: Settings["runningPrecision"];
   precision: Settings["precision"];
 }) {
-  const [value, setValue] = useState(() => formatTime(0, precision));
+  function formatRunning(ms: number) {
+    const time = formatTime(ms, precision);
+    if (display === "full") return time;
+    return time.slice(0, time.indexOf(".") + (display === "tenths" ? 2 : 0));
+  }
+  const [value, setValue] = useState(() => formatRunning(0));
   useEffect(() => {
     let frame = requestAnimationFrame(tick);
     function tick() {
-      setValue(formatTime(Math.floor(performance.now() - startedAt), precision));
+      setValue(formatRunning(Math.floor(performance.now() - startedAt)));
       frame = requestAnimationFrame(tick);
     }
     return () => cancelAnimationFrame(frame);
-  }, [startedAt, precision]);
-  return <TimerDigits value={value} />;
+  }, [startedAt, precision, display]);
+  return <TimerDigits value={value} running />;
 }
 
-function TimerDigits({ value }: { value: string }) {
+function TimerDigits({ value, running }: { value: string; running?: boolean }) {
   const [integer, decimal] = value.split(".");
+  const digits = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const element = digits.current!;
+    const surface = element.parentElement!;
+    const fit = () => {
+      const limit = (surface.clientWidth - 8) / Math.max(1, element.offsetWidth);
+      element.style.setProperty("--fit", String(Math.max(0, limit)));
+    };
+    const observer = new ResizeObserver(fit);
+    observer.observe(surface);
+    observer.observe(element);
+    fit();
+    return () => observer.disconnect();
+  }, []);
   return (
     <>
       <div
-        className={`timer-digits ${!decimal ? "text-value" : integer.length > 2 ? "long-value" : ""}`}
+        ref={digits}
+        className={`timer-digits ${!decimal && !running ? "text-value" : integer.length > 2 ? "long-value" : ""}`}
         aria-hidden="true"
       >
         <span>{integer}</span>
@@ -302,5 +303,34 @@ function TimerDigits({ value }: { value: string }) {
       </div>
       <span className="sr-only">{value}</span>
     </>
+  );
+}
+
+export function QuickStats({ settings, event, best, solves }: Pick<Props, "settings" | "event" | "best" | "solves">) {
+  const precision = settings.precision;
+  const statsFormat = (n: number | null) =>
+    event === "333fm"
+      ? n === null
+        ? "—"
+        : Number.isFinite(n)
+          ? n.toFixed(2)
+          : "DNF"
+      : formatTime(n, precision);
+  if (event === "333mbf") return null;
+  const windows = event === "333fm" ? [3] : [3, 5, 12, 50, 100];
+  const metrics = [
+    { label: "ベスト", count: 0 },
+    ...windows.map(count => ({ label: count === 3 ? "mo3" : `ao${count}`, count })),
+  ].filter(({ label }) => !settings.hiddenStats.includes(label));
+  if (!metrics.length) return null;
+  return (
+    <div className="quick-stats">
+      {metrics.map(({ label, count }) => (
+        <div key={label}>
+          <span>{label}</span>
+          <strong>{statsFormat(count ? average(solves, count) : best)}</strong>
+        </div>
+      ))}
+    </div>
   );
 }

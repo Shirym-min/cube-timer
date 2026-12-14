@@ -5,6 +5,7 @@
   padding: 25px 30px 22px;
   display: flex;
   flex-direction: column;
+  overflow-x: hidden;
   overflow-y: auto;
 }
 

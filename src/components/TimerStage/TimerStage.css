@@ -300,3 +300,14 @@
   .timer-layout .timer-digits.long-value:not(.text-value) { font-size: clamp(36px, 15dvh, 80px); }
   .timer-layout .timer-digits.text-value { font-size: clamp(38px, 16dvh, 84px); }
 }
+
+.timer-readout[data-font="mono"] .timer-digits { font-family: var(--mono); }
+.timer-readout[data-font="bold"] .timer-digits { font-weight: 750; }
+.timer-readout[data-decimals="equal"] .timer-digits :is(.decimal-dot, .decimals) { font-size: 1em; }
+.timer-readout[data-size="small"] .timer-digits { --digit-scale: 0.78; }
+.timer-readout[data-size="large"] .timer-digits { --digit-scale: 1.2; }
+.timer-readout .timer-digits {
+  flex: none;
+  scale: min(var(--digit-scale, 1), var(--fit, 2));
+}
+.timer-touch { overflow-x: clip; }

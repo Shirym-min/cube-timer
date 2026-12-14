@@ -8,10 +8,11 @@ import { Account } from "../Account";
 import { DriveSync } from "../DriveSync";
 import { Modal } from "../Modal/Modal";
 import { SessionForm } from "../SessionForm";
+import { TimerSettings } from "../TimerSettings/TimerSettings";
 import { Settings } from "../Settings/Settings";
 import { SolveForm } from "../SolveForm/SolveForm";
 
-export type ModalKind = "settings" | "account" | "manual" | "help" | "newSession" | null;
+export type ModalKind = "timerSettings" | "algorithmSettings" | "settings" | "account" | "manual" | "help" | "newSession" | null;
 export type AccountPanel = "login" | "drive";
 
 export function AppDialogs({
@@ -34,8 +35,14 @@ export function AppDialogs({
   const { pending, timed, newSolve, persistSolve, removeSolve } = timer;
   return (
     <>
+      {(modal === "timerSettings" || modal === "algorithmSettings") && (
+        <Modal title="タイマー設定" wide onClose={() => setModal(null)}>
+          <TimerSettings value={store.settings} algorithm={modal === "algorithmSettings"}
+            save={s => store.commit("settings", "settings", s)} />
+        </Modal>
+      )}
       {modal === "settings" && (
-        <Modal title="設定" onClose={() => setModal(null)}>
+        <Modal title="全体設定" onClose={() => setModal(null)}>
           <Settings
             value={store.settings}
             save={(s) => store.commit("settings", "settings", s)}
@@ -151,13 +158,13 @@ export function AppDialogs({
                 <kbd>Space</kbd> / タップ
               </dt>
               <dd>
-                長押しして準備完了を待ち、離すと計測を開始します。計測中に押すと停止します。
+                長押しして準備完了を待ち、離すと計測を開始します。計測中はどのキーを押しても、画面をタップしても停止します。
               </dd>
               <dt>
                 <kbd>Esc</kbd>
               </dt>
               <dd>
-                計測中はDNFとして保存します。インスペクション中は中止します。
+                インスペクション中は中止します。計測中はほかのキーと同じように停止します。
               </dd>
               <dt>ショートカット</dt>
               <dd>
@@ -166,7 +173,7 @@ export function AppDialogs({
               </dd>
               <dt>インスペクション</dt>
               <dd>
-                設定で有効にできます。15秒以上で+2、17秒以上でDNFになります。目隠し種目と最少手数には適用しません。
+                タイマー設定で有効にできます。15秒以上で+2、17秒以上でDNFになります。目隠し種目と最少手数には適用しません。
               </dd>
               <dt>区間計測</dt>
               <dd>

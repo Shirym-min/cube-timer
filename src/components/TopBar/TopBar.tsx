@@ -1,8 +1,8 @@
-import { CircleHelp, ChevronRight, CircleUserRound, LogIn, RefreshCw } from "lucide-react";
+import { SlidersHorizontal, CircleHelp, ChevronRight, CircleUserRound, LogIn, RefreshCw } from "lucide-react";
 import { pageTitles, type Page } from "../../navigation";
 
 export function TopBar({
-  page, sessionName, locked, hasAccount, hasDrive, syncing, canSync, sync, openAccount, openHelp,
+  page, sessionName, locked, hasAccount, hasDrive, syncing, canSync, sync, openAccount, openHelp, openTimerSettings,
 }: {
   page: Page;
   sessionName: string | undefined;
@@ -13,6 +13,7 @@ export function TopBar({
   canSync: boolean;
   sync: () => Promise<void>;
   openAccount: () => void;
+  openTimerSettings: () => void;
   openHelp: () => void;
 }) {
   const accountLabel = hasAccount || hasDrive ? "アカウント" : "ログイン";
@@ -31,6 +32,13 @@ export function TopBar({
         )}
       </div>
       <div className="topbar-actions">
+        {(page === "timer" || page === "algorithm-timer") && (
+          <button type="button" className="primary timer-settings-button" aria-label="タイマー設定" aria-haspopup="dialog" title="タイマー設定"
+            onClick={openTimerSettings} disabled={locked}>
+            <SlidersHorizontal size={17} aria-hidden="true" />
+            <span><span className="timer-settings-prefix">タイマー</span>設定</span>
+          </button>
+        )}
         <button className="icon-button account-button mobile-help" aria-label="操作ガイド"
           onClick={openHelp} disabled={locked}><CircleHelp size={19} /></button>
         {hasDrive && page !== "video" && (

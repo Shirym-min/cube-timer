@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Film, Pause, Play, SkipBack, SkipForward, Undo2 } from "lucide-react";
+import { Settings2, Film, Pause, Play, SkipBack, SkipForward, Undo2 } from "lucide-react";
 import { scanVideoMotion } from "../../lib/scanVideoMotion";
 import {
   CAPTURE_FPS, checkScramble, pauseCandidates, splitTimes, stages,
@@ -198,8 +198,10 @@ export function VideoWorkspace({ name, url }: { name: string; url: string }) {
       </section>
       <div className="video-annotations">
         <section className="video-panel video-settings" aria-label="ソルブの設定">
-          <details open={settingsOpen} onToggle={(event) => setSettingsOpen(event.currentTarget.open)}>
-            <summary>解析設定</summary>
+          <button type="button" aria-expanded={settingsOpen} onClick={() => setSettingsOpen(!settingsOpen)}>
+            <Settings2 size={16} aria-hidden="true" />解析設定
+          </button>
+          <div hidden={!settingsOpen}>
             <fieldset disabled={busy} className="video-panel-body video-setup">
               <label>初期スクランブル
                 <textarea value={scramble} rows={2} spellCheck={false} placeholder="R U R' F2 …" onChange={(event) => {
@@ -253,7 +255,7 @@ export function VideoWorkspace({ name, url }: { name: string; url: string }) {
                 <button className="primary" disabled={!ready || !range || !stickers || !scramble.trim()} onClick={() => { if (range) void analyze(range); }}>自動解析</button>
               </div>
             )}
-          </details>
+          </div>
           {busy && <div className="video-panel-body video-run">
             <progress aria-label="動画解析の進み具合" max="1" value={progress} />
             <button onClick={() => task.current?.abort()}>解析を中止</button>

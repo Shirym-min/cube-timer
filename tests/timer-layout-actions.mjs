@@ -55,7 +55,7 @@ try {
   await mobile.locator(".scramble-text:not(.loading) .scramble-sequence").waitFor();
   assert.equal(await mobile.getByText("準備完了", { exact: true }).count(), 0);
   assert.equal(await mobile.getByText("または画面を長押しして離す").count(), 0);
-  await mobile.getByRole("button", { name: "設定", exact: true }).tap();
+  await mobile.getByRole("button", { name: "タイマー設定", exact: true }).tap();
   const dialog = mobile.locator("dialog");
   const input = mobile.getByLabel("15秒インスペクション");
   await input.tap();

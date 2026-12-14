@@ -167,6 +167,8 @@ export function ScramblePanel({ event, locked, settings, changeEvent, state }: {
             onPointerMove={moveSwipe} onPointerUp={endSwipe} onPointerCancel={endSwipe}>
             <div
               ref={scrambleText}
+              data-size={settings.scrambleSize}
+              data-align={settings.scrambleAlign}
               className={`scramble-text ${scrambleBusy ? "loading" : ""}`}
               aria-live="polite"
               aria-busy={scrambleBusy}

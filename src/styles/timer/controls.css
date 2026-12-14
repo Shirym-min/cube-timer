@@ -125,3 +125,5 @@
     }
   }
 }
+
+.mobile-timer .mobile-quick-stats:empty { display: none; }

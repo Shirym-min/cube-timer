@@ -112,13 +112,19 @@ export function RecallTrainer({ backURL, onBack }: ToolBackLink) {
     setReveal(false);
   }
 
+  const [expanded, setExpanded] = useState(true);
   const controls = <RecallControls settings={settings} updateSettings={updateSettings} changeAuf={changeAuf} />;
   return (
     <main id="main-content" tabIndex={-1} className="page-content tool-page recall-page">
       <ToolPageHeader title="Recall Trainer" backURL={backURL} onBack={onBack}>
         <span className="recall-count">{recallCases[set].length} ケース</span>
         <button
-          className="recall-settings-button"
+          className="recall-desktop-toggle" aria-expanded={expanded}
+          onClick={() => setExpanded(!expanded)}
+        >
+          <Settings2 size={17} aria-hidden="true" /> 練習設定
+        </button>
+        <button className="recall-settings-button"
           onClick={() => {
             setRunning(false);
             setSettingsOpen(true);
@@ -128,7 +134,7 @@ export function RecallTrainer({ backURL, onBack }: ToolBackLink) {
           練習設定
         </button>
       </ToolPageHeader>
-      <div className="recall-controls-desktop">{controls}</div>
+      <div className="recall-controls-desktop" hidden={!expanded}>{controls}</div>
       {settingsOpen && (
         <Modal title="練習設定" onClose={() => setSettingsOpen(false)}>
           {controls}

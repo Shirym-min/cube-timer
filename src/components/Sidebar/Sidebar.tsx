@@ -1,4 +1,4 @@
-import { Box, ChartNoAxesCombined, Keyboard, Layers, Settings2, Timer, LayoutGrid } from "lucide-react";
+import { Box, ChartNoAxesCombined, Keyboard, Layers, Settings, Timer, LayoutGrid } from "lucide-react";
 import { isToolPage, pageURL, type FollowPage, type Page } from "../../navigation";
 
 const destinations = [
@@ -58,8 +58,8 @@ export function Sidebar({ page, locked, followPage, openHelp, openSettings }: {
           <Keyboard size={19} />
 
         </button>
-        <button aria-label="設定" disabled={locked} onClick={openSettings}>
-          <Settings2 size={19} />
+        <button aria-label="設定" title="全体設定" disabled={locked} onClick={openSettings}>
+          <Settings size={19} />
           <span className="tab-label" aria-hidden="true">設定</span>
 
         </button>

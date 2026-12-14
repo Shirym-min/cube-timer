@@ -89,3 +89,28 @@
   .mobile-help { display: inline-flex; }
   .topbar-actions { gap: 0; }
 }
+
+.topbar .timer-settings-button {
+  min-height: 38px;
+  gap: 7px;
+  font-size: 13px;
+  font-weight: 600;
+  border-color: color-mix(in srgb, var(--accent-ink) 30%, transparent);
+}
+@media (max-width: 760px), (orientation: landscape) and (max-height: 540px) and (pointer: coarse) {
+  .timer-settings-prefix { display: none; }
+  .topbar .timer-settings-button {
+    position: relative;
+    min-height: 34px;
+    padding: 6px 10px;
+    margin-inline-end: 4px;
+    gap: 5px;
+    font-size: 12px;
+  }
+  /* Keep the touch target as tall as the header. */
+  .timer-settings-button::before {
+    content: "";
+    position: absolute;
+    inset: -6px 0;
+  }
+}

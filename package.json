@@ -10,8 +10,10 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@gsap/react": "^2.1.2",
     "@supabase/supabase-js": "latest",
     "cubing": "latest",
+    "gsap": "^3.15.1",
     "lucide-react": "latest",
     "react": "latest",
     "react-dom": "latest"

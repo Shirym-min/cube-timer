@@ -23,6 +23,11 @@
 
 .diagram { display: grid; }
 
+.timer-layout .diagram {
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  overflow: clip;
+}
+
 @media (max-width: 760px) {
   .diagram,
   .diagram-placeholder {

@@ -1,3 +1,5 @@
+import { statNames, validLayout, type Layout } from "./timerLayout";
+import { defaultTimerDisplay, holdTimes, validTimerDisplay, type TimerDisplay } from "./timerDisplay";
 export const EVENTS = [
   ["333", "3×3×3", "3x3x3"],
   ["222", "2×2×2", "2x2x2"],
@@ -42,7 +44,11 @@ export type Solve = {
   attempted?: number;
   deleted?: boolean;
 };
-export type Settings = {
+export type Settings = TimerDisplay & {
+  desktopLayout?: Layout;
+  phoneLayout?: Layout;
+  hiddenStats: string[];
+  showTrend: boolean;
   theme: "light" | "dark" | "system";
   accent: string;
   inspection: boolean;
@@ -56,6 +62,9 @@ export type Settings = {
   hintType: "cross" | "xcross";
 };
 export const DEFAULT_SETTINGS: Settings = {
+  ...defaultTimerDisplay,
+  hiddenStats: [],
+  showTrend: true,
   theme: "light",
   accent: "#2459e0",
   inspection: false,
@@ -243,7 +252,12 @@ export function validOperation(x: unknown): x is Operation {
         ["D", "U", "F", "B", "R", "L"].includes(s.hintFace)) &&
       (s.hintType === undefined || ["cross", "xcross"].includes(s.hintType)) &&
       /^#[a-f\d]{6}$/i.test(s.accent) &&
-      [0, 300, 550].includes(s.hold) &&
+      validTimerDisplay(s) &&
+      validLayout(s.desktopLayout) && validLayout(s.phoneLayout) &&
+      (s.showTrend === undefined || typeof s.showTrend === "boolean") &&
+      (s.hiddenStats === undefined || (Array.isArray(s.hiddenStats) &&
+        s.hiddenStats.length <= statNames.length && s.hiddenStats.every(name => statNames.includes(name)))) &&
+      holdTimes.includes(s.hold) &&
       [2, 3].includes(s.precision) &&
       Number.isInteger(s.phases) &&
       s.phases >= 1 &&

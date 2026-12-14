@@ -1,3 +1,4 @@
+import { stopAndCheckScrollbars } from "./timer-stop.mjs";
 import assert from "node:assert/strict";
 import { chromium } from "@playwright/test";
 
@@ -28,10 +29,8 @@ try {
     const scramble = page.locator(".scramble-panel");
     assert.equal(await scramble.evaluate((el) => getComputedStyle(el).visibility), "hidden");
     await page.screenshot({ path: `docs/screenshots/timer-running-${viewport.width}.png` });
-    await page.keyboard.press("4");
-    assert.equal(await page.locator(".timer-stage.running").count(), 1);
-    await page.keyboard.press("Space");
-    await page.locator(".timer-stage.stopped").waitFor();
+    await stopAndCheckScrollbars(page);
+    assert.equal(page.url(), new URL(url).href);
     await page.waitForTimeout(250);
     assert.equal(await scramble.evaluate((el) => getComputedStyle(el).visibility), "visible");
     await page.close();

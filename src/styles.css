@@ -46,3 +46,6 @@
 @import "./components/StatsRecords/StatsRecords.css";
 @import "./components/Modal/ModalSheet.css";
 @import "./components/ToolPageHeader/ToolPageHeader.css";
+
+@import "./components/TimerSettings/TimerSettings.css";
+@import "./styles/timer/custom-layout.css";

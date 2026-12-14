@@ -1,7 +1,8 @@
 import { Box, ChartNoAxesCombined, ListOrdered, Timer } from "lucide-react";
 import { Chart } from "../../components/Chart/Chart";
 import { SolveForm } from "../../components/SolveForm/SolveForm";
-import { TimerStage } from "../../components/TimerStage/TimerStage";
+import { useTimerLayout } from "./useTimerLayout";
+import { QuickStats, TimerStage } from "../../components/TimerStage/TimerStage";
 import { EVENTS, type EventId, type Session, type Settings, type Solve } from "../../lib/model";
 import { pageURL, type FollowPage } from "../../navigation";
 import type { Statistics } from "../stats/useStatistics";
@@ -46,6 +47,7 @@ export function TimerPage({
   const { multiCount, scrambleBusy, scrambleError } = timer.scramble;
   const { best, mean, finite, currentAverage, statsFormat } = stats;
   const precision = settings.precision;
+  const layout = useTimerLayout(settings, focus, mobileTab === "records");
   const latest = solves.at(-1);
   return (
     <>
@@ -79,7 +81,7 @@ export function TimerPage({
           </select>
         </div>
       </div>
-      <main id="main-content" tabIndex={-1} className={`timer-layout mobile-${mobileTab}`}>
+      <main id="main-content" tabIndex={-1} className={`timer-layout mobile-${mobileTab}`} style={layout} data-custom={layout ? "" : undefined}>
         <h1 className="sr-only">タイマー</h1>
         <div className="timer-workspace">
           <ScramblePanel
@@ -108,6 +110,7 @@ export function TimerPage({
               </div>
             </section>
           ) : <TimerStage
+            separateStats={!!layout}
             key={`${session.id}:${multiCount}`}
             settings={settings}
             event={event}
@@ -133,6 +136,7 @@ export function TimerPage({
             setFocus={setFocus}
             manualMode={() => { setFocus(false); setManualMode(true); }}
           />}
+          {layout && !manualMode && <QuickStats {...{ settings, event, best, solves }} />}
           <dl className="mobile-quick-stats" aria-label="セッションの統計">
             {(timed
               ? [
@@ -152,14 +156,14 @@ export function TimerPage({
                     ["記録数", String(solves.length)],
                   ]
                 : [["記録数", String(solves.length)]]
-            ).map(([label, value]) => (
+            ).filter(([label]) => !settings.hiddenStats.includes(label)).map(([label, value]) => (
               <div key={label}>
                 <dt>{label}</dt>
                 <dd>{value}</dd>
               </div>
             ))}
           </dl>
-          <section className="trend-panel">
+          {settings.showTrend && <section className="trend-panel">
             <div className="panel-heading">
               <h2>タイムの推移</h2>
               <a
@@ -196,7 +200,7 @@ export function TimerPage({
                 統計画面で確認できます。
               </p>
             )}
-          </section>
+          </section>}
         </div>
         <RecordsPane
           session={session} sessions={sessions} solves={solves} best={best}

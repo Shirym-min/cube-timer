@@ -9,7 +9,7 @@ const context = await browser.newContext({
 const page = await context.newPage();
 const errors = [];
 page.on("pageerror", (e) => errors.push(e.message));
-await page.goto("http://127.0.0.1:4173");
+await page.goto(process.env.TEST_URL ?? "http://127.0.0.1:4173");
 await page.waitForFunction(
   () => document.querySelector(".scramble-sequence")?.textContent.length > 10,
 );
@@ -43,7 +43,7 @@ await page.locator(".timer-stage.running").waitFor();
 await page.waitForTimeout(130);
 await press(20);
 await page.getByRole("button", { name: "直前の記録の追加操作" }).waitFor();
-await page.getByRole("button", { name: "設定", exact: true }).click();
+await page.getByRole("button", { name: "タイマー設定", exact: true }).click();
 await page.getByLabel("15秒インスペクション").check();
 await page.getByRole("button", { name: "設定を保存", exact: true }).click();
 await page.getByText("設定を保存しました。", { exact: true }).waitFor();
@@ -81,7 +81,7 @@ await page.waitForFunction(() =>
   document.querySelector(".last-actions")?.textContent.includes("+"),
 );
 await page.clock.resume();
-await page.getByRole("button", { name: "設定", exact: true }).click();
+await page.getByRole("button", { name: "タイマー設定", exact: true }).click();
 await page.getByLabel("15秒インスペクション").uncheck();
 await page.getByLabel("区間数").selectOption("2");
 await page.getByRole("button", { name: "設定を保存", exact: true }).click();

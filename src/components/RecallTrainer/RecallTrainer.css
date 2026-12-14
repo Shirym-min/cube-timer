@@ -193,6 +193,7 @@
     display: inline-flex;
     min-height: 44px;
   }
+  .recall-desktop-toggle,
   .recall-controls-desktop {
     display: none;
   }

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { ToolPageHeader, type ToolBackLink } from "../ToolPageHeader/ToolPageHeader";
 import { Alg } from "cubing/alg";
-import { ArrowUpRight, ChevronRight, LayoutGrid, List } from "lucide-react";
+import { ArrowUpRight, ChevronRight, LayoutGrid, List, Settings2 } from "lucide-react";
 import library from "../../data/algorithm-library.json";
 import { recallFaces } from "../../lib/recallFaces";
 import { harrisBaumCodes, harrisBaumRecognition, type HarrisBaumCode } from "../../lib/zbllRecognition";
@@ -103,6 +103,7 @@ function CaseChoices({
 export function AlgorithmLibrary({
   backURL, onBack,
 }: ToolBackLink) {
+  const [showFilters, setShowFilters] = useState(true);
   const [set, setSet] = useState<AlgorithmSet>("PLL");
   const [group, setGroup] = useState("");
   const [query, setQuery] = useState("");
@@ -195,8 +196,12 @@ export function AlgorithmLibrary({
 
   return (
     <main id="main-content" tabIndex={-1} className="page-content tool-page algorithm-library">
-      <ToolPageHeader title="アルゴリズム集" backURL={backURL} onBack={onBack} />
-      <div className="algorithm-filters">
+      <ToolPageHeader title="アルゴリズム集" backURL={backURL} onBack={onBack}>
+        <button type="button" aria-expanded={showFilters} onClick={() => setShowFilters(!showFilters)}>
+          <Settings2 size={16} aria-hidden="true" />表示設定
+        </button>
+      </ToolPageHeader>
+      {showFilters && <div className="algorithm-filters">
         <label>
           セット
           <select value={set} onChange={(event) => changeSet(event.target.value as AlgorithmSet)}>
@@ -245,7 +250,7 @@ export function AlgorithmLibrary({
             <span>判別に不要な部分を灰色にする</span>
           </label>
         )}
-      </div>
+      </div>}
 
       <div className="algorithm-browser" data-view={view}>
         <section className="algorithm-cases" aria-label="ケース一覧">

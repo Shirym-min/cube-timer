@@ -1,0 +1,75 @@
+/* The editor stores grid lines as percentages of the usable timer area. */
+.app .timer-layout[data-custom] {
+  display: grid;
+  grid-template: repeat(100, minmax(0, 1fr)) / repeat(100, minmax(0, 1fr));
+  height: calc(100dvh - 73px);
+  min-height: 440px;
+  padding: 6px;
+  overflow: clip;
+}
+.timer-layout[data-custom] .timer-workspace,
+.timer-layout[data-custom] .scramble-panel { display: contents; }
+.timer-layout[data-custom] :is(.scramble-main, .diagram-panel, .trend-panel, .records-pane, .mobile-quick-stats, .quick-stats, .timer-stage) {
+  min-height: 0;
+  min-width: 0;
+  margin: 4px;
+  width: auto;
+  align-self: stretch;
+  overflow: auto;
+}
+.timer-layout[data-custom] :is(.scramble-main, .diagram-panel, .records-pane) {
+  border-radius: 10px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+}
+.timer-layout[data-custom] .scramble-main {
+  grid-area: var(--area-scramble);
+  height: auto !important;
+  padding: 6px;
+  align-content: safe center;
+}
+.timer-layout[data-custom] .scramble-content,
+.timer-layout[data-custom] .scramble-text { max-height: none; }
+.timer-layout[data-custom] .diagram-panel { grid-area: var(--area-diagram); padding: 4px; display: flex; flex-direction: column; align-items: stretch; }
+.timer-layout[data-custom] :is(.diagram, .diagram-placeholder) { flex: 1; min-height: 0; height: 0; }
+.timer-layout[data-custom] .trend-panel { grid-area: var(--area-trend); container-type: size; }
+.timer-layout[data-custom] .trend-panel :is(.chart svg, .chart-empty) { height: max(44px, calc(100cqh - 54px)); }
+.timer-layout[data-custom] .records-pane { grid-area: var(--area-records); }
+.timer-layout[data-custom] :is(.quick-stats, .mobile-quick-stats) {
+  grid-area: var(--area-stats);
+  align-content: safe center;
+  padding: 4px;
+}
+.timer-layout[data-custom] .timer-stage {
+  grid-area: var(--area-clock);
+  padding: 0;
+  container-type: size;
+}
+.timer-layout[data-custom] .timer-stage:not(.manual-stage) {
+  display: grid;
+  grid-template: 1fr auto 1fr / minmax(0, 1fr);
+}
+.timer-layout[data-custom] .timer-tools { top: 0; right: 0; z-index: 2; }
+.timer-layout[data-custom] .timer-readout {
+  position: relative;
+  grid-row: 2;
+  inset: auto;
+  transform: none;
+}
+.timer-layout[data-custom] .timer-touch { min-height: 0; }
+.timer-layout[data-custom] .timer-readout .timer-digits { font-size: min(28cqw, 43cqh, 190px); }
+.timer-layout[data-custom] .timer-details { grid-row: 3; }
+.timer-layout[data-custom] .timer-stage.manual-stage { padding: 44px 8px 8px; justify-content: safe center; }
+.timer-layout[data-custom] .timer-stage:is(.inspecting, .running) { overflow: visible; z-index: 5; container-type: normal; }
+.is-running .timer-layout[data-custom] :is(.scramble-main, .diagram-panel, .quick-stats) { visibility: hidden; }
+@media (max-width: 760px) {
+  .app .timer-layout[data-custom] { padding: 2px; height: calc(100dvh - 160px); min-height: 360px; }
+  .timer-layout[data-custom] .mobile-quick-stats { grid-template-columns: repeat(auto-fit, minmax(min(85px, 100%), 1fr)); }
+}
+
+/* Restore scrolling only once the readout has returned to its panel. */
+@media (prefers-reduced-motion: no-preference) {
+  .timer-layout[data-custom] .timer-stage:not(.manual-stage, .running, .inspecting) {
+    transition: overflow var(--motion-panel) step-end allow-discrete;
+  }
+}

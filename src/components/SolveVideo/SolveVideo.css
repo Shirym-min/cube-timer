@@ -328,12 +328,12 @@ button.video-jump {
   color: var(--accent-ink);
 }
 .video-reconstruction > summary,
-.video-settings > details > summary {
+.video-settings > button {
   padding: 14px;
   font-size: 14px;
 }
 .video-reconstruction[open] > summary,
-.video-settings > details[open] > summary {
+.video-settings > button[aria-expanded="true"] {
   border-bottom: 1px solid var(--line);
 }
 .video-replay twisty-player {
@@ -357,3 +357,4 @@ button.video-jump {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+.video-settings > button { width: 100%; justify-content: flex-start; border: 0; border-radius: 0; }

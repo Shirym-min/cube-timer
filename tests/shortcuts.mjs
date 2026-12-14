@@ -76,7 +76,7 @@ for (const viewport of [
   await p.getByRole("dialog").getByLabel("側面の数").selectOption("3");
   await p.getByRole("button", { name: "閉じる" }).click();
   await p.locator(".recall-flat").waitFor();
-  assert.equal(await p.locator(".recall-flat rect").count(), 18);
+  assert.equal(await p.locator(".recall-flat [data-sticker]").count(), 18);
   await p.close();
 }
 await browser.close();
