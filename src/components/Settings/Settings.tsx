@@ -1,3 +1,4 @@
+import { CubeSettings } from "../SmartCube/SmartCube";
 import { useState } from "react";
 import { Download, Upload } from "lucide-react";
 import { download, parseImport } from "../../lib/import";
@@ -20,6 +21,7 @@ export function Settings({
     setDraft({ ...draft, [key]: v });
   return (
     <>
+      <CubeSettings/>
       <form
         className="settings-form"
         onSubmit={async (e) => {

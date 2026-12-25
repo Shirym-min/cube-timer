@@ -1,3 +1,4 @@
+import { SolveAnalysis } from "../SmartCube/Analysis";
 import { Segmented } from "../Segmented/Segmented";
 import { Maximize2 } from "lucide-react";
 import { auth, type useAuth } from "../../lib/auth";
@@ -17,9 +18,11 @@ export type ModalKind = "timerSettings" | "algorithmSettings" | "settings" | "ac
 export type AccountPanel = "login" | "drive";
 
 export function AppDialogs({
+  analysisSolves,
   store, account, modal, setModal, accountPanel, setAccountPanel,
   editing, setEditing, event, timer, setSelected, fullscreen,
 }: {
+  analysisSolves: Solve[];
   store: ReturnType<typeof useStore>;
   account: ReturnType<typeof useAuth>;
   modal: ModalKind;
@@ -98,15 +101,16 @@ export function AppDialogs({
         </Modal>
       )}
       {(modal === "manual" || editing) && (
-        <Modal
+        <Modal className={editing?.smart?"bt-dialog":""} wide={!!editing?.smart}
           title={
-            editing ? "記録を編集" : pending ? "結果を記録" : "タイムを入力"
+            editing?.smart ? "ソルブ分析" : editing ? "記録を編集" : pending ? "結果を記録" : "タイムを入力"
           }
           onClose={() => {
             setModal(null);
             setEditing(null);
           }}
         >
+          {editing?.smart&&<SolveAnalysis solves={analysisSolves} key={editing.id} solve={editing}/>}
           <SolveForm
             key={editing?.id ?? pending?.id ?? "new"}
             event={editing?.event ?? event}

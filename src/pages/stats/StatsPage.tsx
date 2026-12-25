@@ -1,3 +1,4 @@
+import { CubeAdvice } from "../../components/CubeAdvice/CubeAdvice";
 import { useState } from "react";
 import { ChevronRight, Download, Settings2 } from "lucide-react";
 import { Chart } from "../../components/Chart/Chart";
@@ -101,6 +102,7 @@ export function StatsPage({
           </p>
         )}
       </div>
+      <CubeAdvice solves={analysisSolves} onReview={setEditing} />
       <div className="summary-strip">
         <div>
           <span>記録数</span>

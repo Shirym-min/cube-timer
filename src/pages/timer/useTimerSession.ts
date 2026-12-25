@@ -97,9 +97,10 @@ export function useTimerSession(
     setPending(null);
     void next();
   }
-  function finish(ms: number, penalty: Penalty, splits: number[]) {
+  function finish(ms: number, penalty: Penalty, splits: number[], smart?: Solve["smart"]) {
     if (!session) return;
     const s = newSolve(ms, penalty, splits);
+    if(smart)s.smart=smart;
     setPending(s);
     if (!timed) {
       openManual();

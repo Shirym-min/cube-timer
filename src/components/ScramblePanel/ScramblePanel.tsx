@@ -1,3 +1,4 @@
+import { ScrambleGuide } from "../SmartCube/MoveGuide";
 import { lazy, Suspense, useState, useRef, useEffect, type PointerEvent } from "react";
 import { Box, Lightbulb, ChevronDown, ChevronLeft, ChevronRight } from "lucide-react";
 import { useSpring } from "../../lib/useSpring";
@@ -198,7 +199,7 @@ export function ScramblePanel({ event, locked, settings, changeEvent, state }: {
                     void copyScramble();
                   }}
                 >
-                  <ScrambleSequence value={scramble} busy={scrambleBusy} />
+                  <ScrambleSequence guide={event === "333" || event === "333oh"} value={scramble} busy={scrambleBusy} />
                 </button>
               ) : null}
             </div>
@@ -259,7 +260,7 @@ export function ScramblePanel({ event, locked, settings, changeEvent, state }: {
   );
 }
 
-function ScrambleSequence({ value, busy }: { value: string; busy: boolean }) {
+function ScrambleSequence({ value, busy, guide }: { guide: boolean; value: string; busy: boolean }) {
   const [current, setCurrent] = useState(value);
   const [previous, setPrevious] = useState("");
   if (current !== value) {
@@ -277,7 +278,7 @@ function ScrambleSequence({ value, busy }: { value: string; busy: boolean }) {
             className={outgoing ? "scramble-outgoing" : "scramble-sequence"}
             aria-hidden={outgoing || busy || undefined}
           >
-            {sequence}
+            {guide && !outgoing && !busy ? <ScrambleGuide sequence={sequence} /> : sequence}
           </span>
         );
       })}

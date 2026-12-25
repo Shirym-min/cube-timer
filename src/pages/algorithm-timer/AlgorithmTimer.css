@@ -78,3 +78,13 @@
   .algorithm-timer .timer-digits:not(.text-value) { font-size: clamp(56px, 19dvh, 100px); }
   .algorithm-timer .timer-tools { top: 0; }
 }
+.algorithm-timer .algorithm-auf {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.algorithm-auf input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+}

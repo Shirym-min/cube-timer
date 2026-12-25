@@ -89,14 +89,12 @@ function crossTable(face: string, edge: Uint8Array[]) {
   tables.set(face, table);
   return table;
 }
-function pairTable(face: string, edge: Uint8Array[], corner: Uint8Array[]) {
-  const key = face + "pair",
+function pairTable(goal: number, edge: Uint8Array[], corner: Uint8Array[]) {
+  const key = goal + "pair",
     cached = tables.get(key);
   if (cached) return cached;
   const table = new Int8Array(576).fill(-1),
-    queue = new Int32Array(576),
-    p = FACE_PIECES[face],
-    goal = p.edge * 2 + 24 * p.corner * 3;
+    queue = new Int32Array(576);
   table[goal] = 0;
   queue[0] = goal;
   let r = 0,
@@ -135,7 +133,7 @@ export async function solveHint(
     ),
     pair = state("EDGES", p.edge, 2) + 24 * state("CORNERS", p.corner, 3);
   const ct = crossTable(face, edge),
-    pt = xcross ? pairTable(face, edge, corner) : null,
+    pt = xcross ? pairTable(p.edge * 2 + 72 * p.corner, edge, corner) : null,
     path: number[] = [];
   let nodes = 0;
   const deadline = performance.now() + budgetMs;
@@ -172,4 +170,57 @@ export async function solveHint(
     if (dfs(cross, pair, depth, -1))
       return { alg: [rotations[face], ...path.map((m) => orientedMoves[face][m])].filter(Boolean).join(" "), depth, face, xcross };
   throw Error("12手以内の解が見つかりませんでした。");
+}
+
+// Search all four slots together. At the endpoint every already solved
+// slot must be preserved, but the search can temporarily break a pair.
+export async function nextPair(scramble:string,budget=500,required:number[]=[] ){
+  const {k,edge,corner}=await (prepared??=prepare());
+  const data=k.defaultPattern().applyAlg(scramble).patternData;
+  function code(name:string,id:number,mod:number){
+    const o=data[name],i=o.pieces.indexOf(id);
+    return i*mod+o.orientation[i];
+  }
+  const start=[4,5,6,7].reduce((n,i)=>n+code("EDGES",i,2)*24**(i-4),0);
+  const ct=crossTable("D",edge);
+  const roots=[8,9,11,10].map((e,i)=>code("EDGES",e,2)+24*code("CORNERS",4+i,3));
+  const goals=[8,9,11,10].map((e,i)=>2*e+72*(4+i));
+  const saved=roots.map((v,i)=>v===goals[i]&&ct[start]===0);
+  if(saved.every(Boolean))return;
+  const constraints = goals.flatMap((goal, i) =>
+    saved[i] || required.includes(i) ? [{ i, table: pairTable(goal, edge, corner) }] : [],
+  );
+  const stack=[roots,...Array.from({length:12},()=>[0,0,0,0])];
+  const path:number[]=[];
+  const until=performance.now()+budget;
+  let nodes=0,slot=-1;
+  function visit(c:number,d:number,left:number,prev:number):boolean{
+    if(ct[c]>left)return false;
+    if((++nodes&4095)===0&&performance.now()>until)throw Error("timeout");
+    const a=stack[d];
+    for (const { i, table } of constraints) if (table[a[i]] > left) return false;
+    if(!left){
+      slot=-1;
+      for(let i=0;i<4;i++){
+        if((saved[i]||required.includes(i))&&a[i]!==goals[i])return false;
+        if(!saved[i]&&a[i]===goals[i])slot=i;
+      }
+      return slot>=0;
+    }
+    for(let m=0;m<18;m++){
+      const f=Math.floor(m/3);
+      if(f===prev||(prev%2===1&&f===prev-1))continue;
+      const n=crossNext(c,edge[m]);
+      if(ct[n]>=left)continue;
+      for(let i=0;i<4;i++)stack[d+1][i]=edge[m][a[i]%24]+24*corner[m][Math.floor(a[i]/24)];
+      path.push(m);
+      if(visit(n,d+1,left-1,f))return true;
+      path.pop();
+    }
+    return false;
+  }
+  try{
+    for(let depth=ct[start];depth<=11;depth++)
+      if(visit(start,0,depth,-1))return {alg:path.map(m=>moves[m]).join(" "),slot:["FR","FL","BL","BR"][slot],depth};
+  }catch(e){if(!(e instanceof Error&&e.message==="timeout"))throw e}
 }

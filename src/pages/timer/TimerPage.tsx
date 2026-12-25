@@ -110,7 +110,7 @@ export function TimerPage({
               </div>
             </section>
           ) : <TimerStage
-            separateStats={!!layout}
+            cubeEnabled={mobileTab==="timer" || !matchMedia("(max-width: 760px)").matches} target={timer.scramble.scramble} separateStats={!!layout}
             key={`${session.id}:${multiCount}`}
             settings={settings}
             event={event}

@@ -1,3 +1,4 @@
+import { CubeButton } from "../SmartCube/SmartCube";
 import { SlidersHorizontal, CircleHelp, ChevronRight, CircleUserRound, LogIn, RefreshCw } from "lucide-react";
 import { pageTitles, type Page } from "../../navigation";
 
@@ -32,6 +33,7 @@ export function TopBar({
         )}
       </div>
       <div className="topbar-actions">
+        {(page==="timer"||page==="algorithm-timer")&&<CubeButton mode={page==="timer"?"timer":"practice"} locked={locked}/>}
         {(page === "timer" || page === "algorithm-timer") && (
           <button type="button" className="primary timer-settings-button" aria-label="タイマー設定" aria-haspopup="dialog" title="タイマー設定"
             onClick={openTimerSettings} disabled={locked}>

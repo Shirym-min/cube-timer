@@ -1,3 +1,4 @@
+import { CubeSettings } from "../SmartCube/SmartCube";
 import { Segmented } from "../Segmented/Segmented";
 import { useState } from "react";
 import { DEFAULT_SETTINGS, type Settings as Preferences } from "../../lib/model";
@@ -64,6 +65,7 @@ export function TimerSettings({ value, save, algorithm }: {
         className={section === name ? "selected" : ""} onClick={() => setSection(name)}>{name}</button>)}
     </Segmented>
     {section === "計測" && <>
+      <CubeSettings mode={algorithm?"practice":"timer"}/>
       <div className="inline-fields">
         <label>開始までの長押し
           <select value={draft.hold} onChange={e => set("hold", Number(e.target.value))}>

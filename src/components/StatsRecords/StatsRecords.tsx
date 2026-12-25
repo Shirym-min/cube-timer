@@ -1,3 +1,4 @@
+import { Bluetooth } from "lucide-react";
 import { formatResult, type EventId, type Solve } from "../../lib/model";
 
 export function StatsRecords({ items, className, hasDateRange, event, precision, setEditing }: {
@@ -16,7 +17,7 @@ export function StatsRecords({ items, className, hasDateRange, event, precision,
       {items.map((solve) => (
         <button type="button" key={solve.id} onClick={() => setEditing(solve)}>
           <span>{new Date(solve.createdAt).toLocaleDateString("ja-JP")}</span>
-          <strong>{formatResult(solve, precision)}</strong>
+          <strong>{solve.smart&&<Bluetooth size={14} aria-label="スマートキューブ"/>}{formatResult(solve, precision)}</strong>
           {event === "333mbf" && <span>{2 * (solve.solved ?? 0) - (solve.attempted ?? 0)}点</span>}
           {solve.comment && <span>{solve.comment}</span>}
         </button>

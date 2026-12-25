@@ -10,15 +10,15 @@ type Variant = { alg: string; setup: string; moves: number; generated?: boolean 
 export type AlgorithmCase = { name: string; group: string; variants: Variant[] };
 
 export const CasePattern = memo(function CasePattern({
-  setup, set, mask, showHarrisBaum,
-}: { setup: string; set: AlgorithmSet; mask?: RecallMask; showHarrisBaum: boolean }) {
+  setup, set, mask, showHarrisBaum, sides = 4, frame,
+}: { frame?: string; setup: string; set: AlgorithmSet; mask?: RecallMask; showHarrisBaum: boolean; sides?: number }) {
   return (
     <RecallCube
-      alg={new Alg(setup).invert().toString()}
+      alg={new Alg([frame, setup].filter(Boolean).join(" ")).invert().toString()}
       auf=""
       view="net"
-      top="yellow"
-      sides={4}
+      top={frame === undefined ? "yellow" : "white"}
+      sides={sides}
       rows={set === "F2L" ? 3 : 1}
       mask={mask}
       markStickers={showHarrisBaum ? harrisBaumStickers : undefined}

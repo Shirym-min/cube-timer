@@ -179,7 +179,7 @@ export default function App() {
       case "practice":
         return <ToolsPage followPage={followPage} />;
       default:
-        return <ToolPage page={page} followPage={followPage} navigate={navigate} />;
+        return <ToolPage crossFace={store.settings.hintFace} page={page} followPage={followPage} navigate={navigate} />;
     }
   }
 
@@ -219,7 +219,7 @@ export default function App() {
         <Check size={16} />
         {toast.text}
       </div>
-      <AppDialogs
+      <AppDialogs analysisSolves={stats.analysisSolves}
         store={store} account={account} modal={modal} setModal={setModal}
         accountPanel={accountPanel} setAccountPanel={setAccountPanel}
         editing={editing} setEditing={setEditing} event={event} timer={timer}

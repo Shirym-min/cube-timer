@@ -11,11 +11,16 @@ import {
   type Solve,
   type Penalty,
 } from "../../lib/model";
-type Props = {
+import { useCube } from "../../lib/smartCube";
+import { CubeStage } from "../SmartCube/CubeStage";
+export type TimerProps = {
+  cubeEnabled?:boolean;
+  target?:string;
+  practice?:string;
   settings: Settings;
   event: EventId;
   enabled: boolean;
-  onFinish: (ms: number, penalty: Penalty, splits: number[]) => void;
+  onFinish: (ms: number, penalty: Penalty, splits: number[],trace?:Solve["smart"]) => void;
   onPhase: (p: Phase) => void;
   pending: Solve | null;
   retry: () => Promise<void>;
@@ -30,7 +35,12 @@ type Props = {
   separateStats?: boolean;
   manualMode?: () => void;
 };
-export function TimerStage({
+export function TimerStage(props:TimerProps){
+  const c=useCube();
+  const active=c.connected&&(props.practice?c.practice:c.timer&&["333","333oh"].includes(props.event));
+  return active?<CubeStage {...props} enabled={props.enabled&&props.cubeEnabled!==false}/>:<ManualStage {...props}/>;
+}
+function ManualStage({
   settings,
   event,
   enabled,
@@ -48,7 +58,7 @@ export function TimerStage({
   setFocus,
   separateStats,
   manualMode,
-}: Props) {
+}: TimerProps) {
   const timer = useTimer(
     {
       ...settings,
@@ -320,7 +330,7 @@ function TimerDigits({ value, running }: { value: string; running?: boolean }) {
   );
 }
 
-export function QuickStats({ settings, event, best, solves }: Pick<Props, "settings" | "event" | "best" | "solves">) {
+export function QuickStats({ settings, event, best, solves }: Pick<TimerProps, "settings" | "event" | "best" | "solves">) {
   const precision = settings.precision;
   const statsFormat = (n: number | null) =>
     event === "333fm"

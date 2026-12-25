@@ -186,7 +186,7 @@ export async function generateRandomBld(options: BldOptions) {
 }
 
 export async function loadBldScramble(input: string, options: BldOptions) {
-  const scramble = input.replace(/[′’]/g, "'").trim().replace(/\s+/g, " ");
+  const scramble = input.replace(/[′’]/g, "'").replace(/2'/g, "2").trim().replace(/\s+/g, " ");
   if (!/^[URFDLB](?:2'?|')?(?: [URFDLB](?:2'?|')?)*$/.test(scramble))
     throw Error("U、R、F、D、L、B の面回転でスクランブルを入力してください。");
   const puzzle = await cube3x3x3.kpuzzle();

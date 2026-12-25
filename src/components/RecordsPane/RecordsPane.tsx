@@ -1,3 +1,4 @@
+import { Bluetooth } from "lucide-react";
 import { Keyboard, Plus, Timer, Trophy } from "lucide-react";
 import { average, effective, formatResult, formatTime, type Session, type Solve } from "../../lib/model";
 
@@ -101,7 +102,7 @@ export function RecordsPane({
                       disabled={locked}
                       onClick={() => setEditing(s)}
                     >
-                      {formatResult(s, precision)}
+                      {s.smart&&<Bluetooth size={14} aria-label="スマートキューブ"/>}{formatResult(s, precision)}
                       {effective(s) === best && (
                         <Trophy size={12} aria-label="ベスト" />
                       )}

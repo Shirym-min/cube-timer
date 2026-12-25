@@ -1,3 +1,6 @@
+import { ScrambleGuide } from "../../components/SmartCube/MoveGuide";
+import {configure,cubeState,useCube} from "../../lib/smartCube";
+import {outer, practiceFrame} from "../../lib/smartLogic";
 import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import { ArrowLeft, ChartNoAxesCombined, Shuffle, Sparkles, Timer } from "lucide-react";
 import library from "../../data/algorithm-library.json";
@@ -10,6 +13,8 @@ import type { useStore } from "../../lib/useStore";
 import type { useTimerSession } from "../timer/useTimerSession";
 import { pageURL, type FollowPage } from "../../navigation";
 import "./AlgorithmTimer.css";
+
+const faceNames: Record<string, string> = { U: "白", D: "黄", F: "緑", B: "青", L: "橙", R: "赤" };
 
 type View = "timer" | "results" | "patterns";
 
@@ -35,8 +40,19 @@ export default function AlgorithmTimer({ store, timer, blocked, edit, focus, set
   const main = useRef<HTMLElement>(null);
   const previousView = useRef<View>(view);
   const [pending, setPending] = useState<Solve | null>(null);
+  const [cooling, setCooling] = useState(false);
+  useLayoutEffect(() => {
+    if (!cooling) return;
+    const timeout = window.setTimeout(() => setCooling(false), 400);
+    return () => clearTimeout(timeout);
+  }, [cooling]);
   const locked = timer.locked || !!pending;
   const scramble = entry.variants[0].setup;
+  const cube=useCube();
+  const linked=cube.connected&&cube.practice;
+  const frame = practiceFrame(cube.practiceTop, cube.practiceFront);
+  const prompt=linked?outer(cubeState().current.kpuzzle.defaultPattern(),scramble):scramble;
+  const sensorSequence = linked ? outer(cubeState().current.kpuzzle.defaultPattern(), [frame.rotation, prompt].filter(Boolean).join(" ")) : prompt;
   const cases = library[set];
   const records = useMemo(() => store.solves.filter(s => s.practice?.algorithm === set), [store.solves, set]);
   const learning = useMemo(() => analyzePractice(cases, records), [cases, records]);
@@ -118,16 +134,41 @@ export default function AlgorithmTimer({ store, timer, blocked, edit, focus, set
     {view === "results" && <AlgorithmOverview key={set} {...resultProps} records={records} openPatterns={() => setView("patterns")} />}
     {view === "patterns" && <AlgorithmPatternResults key={set} {...resultProps} />}
     {view === "timer" && <>
+      <div className="bt-row">
+        <label>上面 <select aria-label="上面" value={frame.up} disabled={locked} onChange={e => {
+          const next = practiceFrame(e.target.value, frame.front);
+          configure({ practiceTop: next.up, practiceFront: next.front });
+        }}>
+          {Object.keys(faceNames).map(f => <option key={f} value={f}>{faceNames[f]}</option>)}
+        </select></label>
+        <label>手前 <select aria-label="手前" value={frame.front} disabled={locked} onChange={e => configure({ practiceFront: e.target.value })}>
+          {frame.options.map(f => <option key={f} value={f}>{faceNames[f]}</option>)}
+        </select></label>
+        <label>側面の数 <select value={cube.sides} disabled={locked}
+          onChange={e => configure({ sides: Number(e.target.value) })}>
+          {[2, 3, 4].map(n => <option key={n} value={n}>{n}面</option>)}
+        </select></label>
+        <label className="algorithm-auf" title="スマートキューブ接続時に、手順の前後のU回転を計測から除きます">
+          <input type="checkbox" checked={cube.excludeAuf} disabled={locked}
+            onChange={e => configure({ excludeAuf: e.target.checked })} /> 前後のAUFを除外{!linked && "（スマートキューブ）"}
+        </label>
+        {linked && <>
+        <button className={cube.flash?"selected":""} aria-pressed={cube.flash} disabled={locked} onClick={()=>configure({flash:true})}>フラッシュ</button>
+        <button className={!cube.flash?"selected":""} aria-pressed={!cube.flash} disabled={locked} onClick={()=>configure({flash:false})}>スクランブル</button>
+        <button disabled={locked} onClick={()=>configure({flat:!cube.flat})}>{cube.flat?"3Dに切替":"平面図に切替"}</button>
+        </>}
+      </div>
       <section className="algorithm-prompt" aria-label="出題パターン">
-        <CasePattern key={scramble} setup={scramble} set={set} showHarrisBaum={false} />
-        <div><h2>{entry.name}</h2><p translate="no">{scramble}</p></div>
+        <CasePattern frame={frame.rotation} key={scramble} setup={prompt} sides={cube.sides} set={set} showHarrisBaum={false} />
+        <div><h2>{entry.name}</h2>{linked&&cube.flash?<p>実機を崩さずに開始</p>:<p translate="no"><ScrambleGuide sensorSequence={sensorSequence} sequence={prompt} practice /></p>}</div>
         <button className="icon-button" aria-label="次のパターン" title="次のパターン" disabled={locked}
           onClick={() => setEntry(choosePracticePattern(cases, entry.name, smart ? learning : undefined))}><Shuffle size={18} /></button>
       </section>
-      <TimerStage key={set} settings={{ ...store.settings, inspection: false }} event="333" enabled={!blocked && !pending}
+      <TimerStage practice={set} target={scramble} key={set} settings={{ ...store.settings, inspection: false }} event="333" enabled={!blocked && !pending && !cooling}
         onPhase={timer.setTimerPhase} onFinish={(ms, penalty, splits) => {
           const result: Solve = { id: crypto.randomUUID(), sessionId: "algorithm-practice", event: "333",
             practice: { algorithm: set, pattern: entry.name }, ms, penalty, splits, scramble, comment: "", createdAt: Date.now() };
+          setCooling(true);
           setPending(result);
           setEntry(choosePracticePattern(cases, entry.name, smart ? analyzePractice(cases, [...records, result]) : undefined));
           void save(result).catch(() => {});

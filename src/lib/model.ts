@@ -31,6 +31,7 @@ export type Session = {
 export type Solve = {
   id: string;
   sessionId: string;
+  smart?: import("./smartLogic").Trace;
   practice?: { algorithm: string; pattern: string };
   event: EventId;
   ms: number;
@@ -182,6 +183,9 @@ const finite = (x: unknown) =>
   typeof x === "number" && Number.isFinite(x) && x >= 0;
 const id = (x: unknown) =>
   typeof x === "string" && x.length > 0 && x.length <= 100;
+function validPose(pose: import("./smartCube").Quaternion) {
+  return pose != null && [pose.x, pose.y, pose.z, pose.w].every(v => Number.isFinite(v) && Math.abs(v) <= 1.01);
+}
 export function validOperation(x: unknown): x is Operation {
   if (!x || typeof x !== "object") return false;
   const o = x as Operation,
@@ -213,6 +217,19 @@ export function validOperation(x: unknown): x is Operation {
     return (
       s.id === o.entityId &&
       id(s.sessionId) &&
+      (s.smart === undefined || (s.smart != null && finite(s.smart.inspection) &&
+        (s.smart.calibrated === undefined || typeof s.smart.calibrated === "boolean") &&
+        (s.smart.rotations===undefined || finite(s.smart.rotations)) &&
+        Array.isArray(s.smart.moves) && s.smart.moves.length>0 && s.smart.moves.length<=10000 &&
+        (s.smart.beforeFirst === undefined || (s.smart.beforeFirst != null && typeof s.smart.beforeFirst.ms === "number" && validPose(s.smart.beforeFirst.pose) &&
+          finite(-s.smart.beforeFirst.ms) && s.smart.beforeFirst.ms >= -165)) &&
+        (s.smart.poses === undefined || (Array.isArray(s.smart.poses) && s.smart.poses.length <= 18000 &&
+          s.smart.poses.every((sample, i, samples) => sample && validPose(sample.pose) &&
+            finite(sample.ms) && sample.ms <= 86400000 && (!i || sample.ms >= samples[i - 1].ms)))) &&
+        s.smart.moves.every((t,i)=>t && typeof t.move==="string" && /^[URFDLB](2|')?$/.test(t.move) &&
+          (t.rotations===undefined||finite(t.rotations)) &&
+          (t.pose===undefined||validPose(t.pose)) &&
+          finite(t.ms) && t.ms<=86400000 && (!i || t.ms>=s.smart!.moves[i-1].ms)))) &&
       (s.practice === undefined || (s.practice != null && id(s.practice.algorithm) && id(s.practice.pattern))) &&
       EVENTS.some((e) => e[0] === s.event) &&
       finite(s.ms) &&
