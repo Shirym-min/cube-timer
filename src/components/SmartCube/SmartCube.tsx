@@ -41,10 +41,28 @@ export function CubeButton({ mode, locked = false }: { mode: Mode; locked?: bool
     </>
   );
 }
+
+function hasWebBluetooth() {
+  return window.isSecureContext && typeof navigator.bluetooth?.requestDevice === "function";
+}
+
 export function CubeSettings({ mode }: { mode?: Mode }) {
   const c = useCube();
   const [example, show] = useState(false);
-  const supported = window.isSecureContext && !!navigator.bluetooth?.requestDevice;
+  const [supported, setSupported] = useState(hasWebBluetooth);
+  useEffect(() => {
+    if (!window.isSecureContext) return;
+    // Safari extensions can inject Web Bluetooth after the panel opens.
+    const check = () => setSupported(hasWebBluetooth());
+    const timer = supported ? undefined : window.setInterval(check, 1000);
+    window.addEventListener("focus", check);
+    document.addEventListener("visibilitychange", check);
+    return () => {
+      window.clearInterval(timer);
+      window.removeEventListener("focus", check);
+      document.removeEventListener("visibilitychange", check);
+    };
+  }, [supported]);
   const [loaded, setLoaded] = useState("loading");
   function load() {
     setLoaded("loading");
@@ -63,10 +81,12 @@ export function CubeSettings({ mode }: { mode?: Mode }) {
         {c.busy ? "接続中…" : c.connected ? "接続済み" : "未接続"}{" "}
         {c.battery !== undefined && c.battery + "%"}
       </strong>
-      {!supported ? (
+      {!c.connected && !window.isSecureContext ? (
+        <p>Bluetooth で接続するには、HTTPS のページを開いてください。</p>
+      ) : !c.connected && !supported ? (
         <p>
-          Web Bluetooth が利用できません。PC の Chrome・Edge または Android の Chrome で HTTPS
-          のページを開いてください。iPhone の Safari では接続できません。
+          Web Bluetooth が利用できません。Safari では PolyBLE などの機能拡張を有効にし、
+          このサイトへのアクセスを許可してください。PC の Chrome・Edge または Android の Chrome でも接続できます。
         </p>
       ) : !c.connected ? (
         <>
