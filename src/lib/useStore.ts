@@ -1,12 +1,14 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   authorizeDrive,
+  verifyDriveGrant,
   DriveAuthorizationError,
   googleClientId,
   loadGoogle,
   syncOps,
   type DriveUser,
 } from "./cloud";
+import { takeDriveCallback } from "./driveRedirect";
 import { readOps, writeOps } from "./db";
 import { materialize, validOperation, type Operation } from "./model";
 
@@ -102,7 +104,10 @@ export function useStore(accountId: string | undefined, authReady: boolean) {
   }, [name, ready]);
 
   async function signIn() {
-    const account = await authorizeDrive();
+    connect(await authorizeDrive());
+  }
+
+  function connect(account: Awaited<ReturnType<typeof authorizeDrive>>) {
     localStorage.setItem(accountKey, JSON.stringify(account.user));
     credentials.current = account;
     scope.current = `drive:${account.user.id}`;
@@ -151,6 +156,33 @@ export function useStore(accountId: string | undefined, authReady: boolean) {
       busy.current = false;
     }
   }, [user, loaded, name]);
+
+  useEffect(() => {
+    if (!loaded) return;
+    const result = takeDriveCallback();
+    if (!result) return;
+    if (!result.response || result.account !== (user?.id ?? null)) {
+      setError(result.error ?? "同期先が変更されました。もう一度お試しください。");
+      return;
+    }
+    busy.current = true;
+    setSyncStatus("同期中");
+    verifyDriveGrant(result.response, user ?? undefined).then((account) => {
+      busy.current = false;
+      if (scope.current !== name) return;
+      if (user) {
+        credentials.current = account;
+        void sync();
+      } else {
+        connect(account);
+      }
+    }).catch((error: unknown) => {
+      busy.current = false;
+      if (scope.current !== name) return;
+      setSyncStatus("同期待ち");
+      setError(error instanceof Error ? error.message : "Google の認証に失敗しました。");
+    });
+  }, [loaded, name, user, sync]);
 
   useEffect(() => {
     const c = new BroadcastChannel("split-storage");

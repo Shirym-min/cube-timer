@@ -28,7 +28,7 @@ npm run preview
 
 1. Google Cloud のプロジェクトで [Google Drive API](https://developers.google.com/workspace/drive/api/quickstart/js) を有効にします。
 2. Google Auth Platform で同意画面を設定し、テスト中は利用する Google アカウントをテストユーザーに追加します。
-3. ウェブアプリケーション用の OAuth クライアント ID を作成し、「承認済みの JavaScript 生成元」に実際のオリジンを登録します。開発時は `http://localhost:5173`、公開時は `https://example.com` のように、パスを含めずに指定します。
+3. ウェブアプリケーション用の OAuth クライアント ID を作成し、「承認済みの JavaScript 生成元」に実際のオリジンを登録します。開発時は `http://localhost:5173`、公開時は `https://example.com` のように、パスを含めずに指定します。ポップアップが開かない場合に同じタブで認証するには、同じクライアントの「承認済みのリダイレクト URI」に `https://split-cube.vercel.app/?drive_callback=1` や `http://localhost:5173/?drive_callback=1` を登録します。サブパスで公開する場合は、公開先のベース URL に `?drive_callback=1` を付けます。
 4. `.env.example` を `.env.local` にコピーし、`VITE_GOOGLE_CLIENT_ID` にクライアント ID を設定します。開発サーバーを再起動するか、設定した状態でビルドします。
 5. 「アカウントと同期」で Google Drive を開き、Google でログインしてから「同期」または「今すぐ同期」を押します。別の端末でも同じ Google アカウントでログインし、同期します。
 

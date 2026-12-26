@@ -1,3 +1,4 @@
+import { redirectToDrive } from "./driveRedirect";
 import { validOperation, type Operation } from "./model";
 
 const driveURL = "https://www.googleapis.com/drive/v3";
@@ -6,7 +7,6 @@ const batchName = "cube-timer-operations-v1.json";
 export const googleClientId = import.meta.env.VITE_GOOGLE_CLIENT_ID?.trim();
 
 export type DriveUser = { id: string; email: string };
-type DriveToken = { value: string; expiresAt: number };
 type TokenResponse = {
   access_token?: string;
   expires_in: string;
@@ -74,29 +74,39 @@ export async function authorizeDrive(expected?: DriveUser) {
   }
   if (!oauth || !googleClientId)
     throw Error("Google ログインの準備ができていません。もう一度お試しください。");
-  const token = await new Promise<DriveToken>((resolve, reject) => {
+  const grant = await new Promise<TokenResponse>((resolve, reject) => {
     oauth.initTokenClient({
       client_id: googleClientId,
       scope: driveScope,
       include_granted_scopes: false,
       login_hint: expected?.email,
-      callback: (response) => {
-        if (!response.access_token || !response.scope?.split(/\s+/).includes(driveScope)) {
-          reject(Error("同期するには Google Drive へのアクセスを許可してください。"));
-          return;
-        }
-        resolve({
-          value: response.access_token,
-          expiresAt: Date.now() + Number(response.expires_in) * 1000,
-        });
-      },
+      callback: resolve,
       error_callback: ({ type }) => {
-        reject(Error(type === "popup_failed_to_open"
-          ? "Google ログインを開けません。ポップアップを許可してください。"
-          : "Google ログインが完了しませんでした。"));
+        if (type === "popup_failed_to_open" &&
+            window.confirm("Google のログイン画面を開けませんでした。このタブで Google に移動しますか？")) {
+          try {
+            redirectToDrive(googleClientId, driveScope, expected);
+            // Release the pending action if Back restores this page from the browser cache.
+            window.addEventListener("pageshow", () => reject(Error("Google の認証を中断しました。")), { once: true });
+            return;
+          } catch {
+            reject(Error("このタブで Google の認証を開始できませんでした。"));
+            return;
+          }
+        }
+        reject(Error("Google ログインが完了しませんでした。"));
       },
     }).requestAccessToken({ prompt: expected?.email ? "" : "select_account" });
   });
+  return verifyDriveGrant(grant, expected);
+}
+
+export async function verifyDriveGrant(grant: TokenResponse, expected?: DriveUser) {
+  const lifetime = Number(grant.expires_in);
+  if (!grant.access_token || !grant.scope?.split(/\s+/).includes(driveScope) ||
+      !Number.isFinite(lifetime) || lifetime <= 0)
+    throw Error("同期するには Google Drive へのアクセスを許可してください。");
+  const token = { value: grant.access_token, expiresAt: Date.now() + lifetime * 1000 };
   const response = await driveRequest(
     `${driveURL}/about?fields=user(permissionId,emailAddress)`,
     token.value,

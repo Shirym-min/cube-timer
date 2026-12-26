@@ -3,6 +3,7 @@ import { Box, Check, X } from "lucide-react";
 import { AppDialogs, type AccountPanel, type ModalKind } from "./components/AppDialogs/AppDialogs";
 import { Sidebar } from "./components/Sidebar/Sidebar";
 import { TopBar } from "./components/TopBar/TopBar";
+import { returningFromDrive } from "./lib/driveRedirect";
 import { auth, useAuth } from "./lib/auth";
 import type { Session, Solve } from "./lib/model";
 import { useSession } from "./lib/useSession";
@@ -27,8 +28,8 @@ export default function App() {
   const store = useStore(account.user?.id, account.ready);
   const { session, event, solves, setSelected, changeEvent } = useSession(store);
   const [page, setPage] = useState(pageFromURL);
-  const [modal, setModal] = useState<ModalKind>(null);
-  const [accountPanel, setAccountPanel] = useState<AccountPanel>("login");
+  const [modal, setModal] = useState<ModalKind>(returningFromDrive ? "account" : null);
+  const [accountPanel, setAccountPanel] = useState<AccountPanel>(returningFromDrive ? "drive" : "login");
   const [editing, setEditing] = useState<Solve | null>(null);
   const [focus, setFocus] = useState(false);
   const [mobileTab, setMobileTab] = useState<MobileTimerTab>("timer");

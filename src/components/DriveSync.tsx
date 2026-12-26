@@ -39,18 +39,18 @@ export function DriveSync({
 
   if (!googleClientId) return <p>Google Drive 同期は設定されていません。</p>;
 
+  const syncing = status === "同期中";
   if (!user)
     return (
       <div className="stack">
-        <button className="primary" onClick={() => void task(signIn)} disabled={busy || googleLoading}>
+        <button className="primary" onClick={() => void task(signIn)} disabled={busy || syncing || googleLoading}>
           <Cloud size={16} />
-          {googleLoading ? "準備中…" : busy ? "ログイン中…" : "Google でログイン"}
+          {googleLoading ? "準備中…" : busy || syncing ? "ログイン中…" : "Google でログイン"}
         </button>
         {(message || error) && <p role="alert">{message || error}</p>}
       </div>
     );
 
-  const syncing = status === "同期中";
   return (
     <div className="stack">
       <p className="account-email">{user.email || "Google Drive"}</p>
