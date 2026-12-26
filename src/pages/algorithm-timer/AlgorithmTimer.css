@@ -22,25 +22,6 @@
   color: var(--muted);
 }
 .algorithm-view-switch { display: flex; }
-.algorithm-options {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-inline-start: auto;
-}
-.algorithm-controls select {
-  min-height: 40px;
-  font-weight: 650;
-}
-.algorithm-options button {
-  min-width: 44px;
-  padding-inline: 8px;
-}
-.algorithm-options button .learning-label {
-  font-size: 12px;
-  padding: 0;
-  background: none;
-}
 .algorithm-prompt {
   display: grid;
   grid-template-columns: clamp(46px, 11vw, 72px) minmax(0, 1fr) auto;
@@ -52,6 +33,22 @@
   border-radius: 8px;
 }
 .algorithm-prompt svg.recall-flat { width: 100%; height: auto; }
+.algorithm-question { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.algorithm-answer {
+  grid-column: 1 / -1;
+  text-align: center;
+  font: 650 clamp(17px, 2vw, 24px)/1.5 var(--mono);
+  color: var(--accent-ink);
+  text-wrap: balance;
+}
+.is-running .algorithm-answer {
+  visibility: visible;
+  pointer-events: none;
+}
+.is-running .algorithm-timer:has(.timer-readout) .algorithm-answer {
+  position: fixed;
+  inset: max(6dvh, env(safe-area-inset-top)) var(--practice-gutter) auto;
+}
 .algorithm-prompt h2 { font-size: 16px; }
 .algorithm-prompt p { font: 14px/1.45 var(--mono); margin-top: 3px; }
 .algorithm-prompt .icon-button { width: 44px; height: 44px; }
@@ -60,9 +57,7 @@
 .focus-mode .algorithm-timer .algorithm-controls { display: none; }
 
 @media (max-width: 760px) {
-  .algorithm-options { gap: 4px; }
   .algorithm-view-switch button { min-width: 44px; }
-  .algorithm-options .learning-label { display: none; }
   .algorithm-timer[data-view="timer"] {
     min-height: calc(100dvh - 105px - env(safe-area-inset-bottom) - env(safe-area-inset-top));
   }
@@ -77,14 +72,4 @@
   .algorithm-timer .timer-touch { min-height: 76px; }
   .algorithm-timer .timer-digits:not(.text-value) { font-size: clamp(56px, 19dvh, 100px); }
   .algorithm-timer .timer-tools { top: 0; }
-}
-.algorithm-timer .algorithm-auf {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
-.algorithm-auf input[type="checkbox"] {
-  width: 18px;
-  height: 18px;
-  margin: 0;
 }

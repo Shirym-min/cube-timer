@@ -6,11 +6,12 @@ import { desktopLayout, phoneLayout, mobileQuery, overlaps, statNames, visiblePa
 import { defaultTimerDisplay, holdTimes, timerDisplayOptions, type TimerDisplay } from "../../lib/timerDisplay";
 import { LayoutEditor } from "./LayoutEditor";
 
-export function TimerSettings({ value, save, algorithm }: {
-  value: Preferences; save: (settings: Preferences) => Promise<void>; algorithm: boolean;
+export function TimerSettings({ value, save, practiceOptions }: {
+  value: Preferences; save: (settings: Preferences) => Promise<void>; practiceOptions?: React.ReactNode;
 }) {
+  const algorithm = !!practiceOptions;
   const [draft, setDraft] = useState(value);
-  const [section, setSection] = useState("計測");
+  const [section, setSection] = useState(algorithm ? "出題" : "計測");
   const [phone, setPhone] = useState(() => matchMedia(mobileQuery).matches);
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
@@ -37,7 +38,7 @@ export function TimerSettings({ value, save, algorithm }: {
   const layoutKey = phone ? "phoneLayout" : "desktopLayout";
   const conflict = !algorithm && (draft.desktopLayout && overlaps(draft.desktopLayout, visible(false)) ? "PC"
     : draft.phoneLayout && overlaps(draft.phoneLayout, visible(true)) ? "スマホ" : "");
-  const sections = algorithm ? ["計測", "表示"] : ["計測", "表示", "スクランブル", "配置"];
+  const sections = algorithm ? ["出題", "計測", "表示"] : ["計測", "表示", "スクランブル", "配置"];
   function reset() {
     const d = DEFAULT_SETTINGS;
     change({
@@ -51,7 +52,7 @@ export function TimerSettings({ value, save, algorithm }: {
   }
   return <form className="settings-form timer-preferences" onSubmit={async e => {
     e.preventDefault();
-    if (busy || conflict) return;
+    if (section === "出題" || busy || conflict) return;
     setBusy(true);
     try {
       await save(draft);
@@ -64,8 +65,12 @@ export function TimerSettings({ value, save, algorithm }: {
       {sections.map(name => <button key={name} type="button" aria-pressed={section === name}
         className={section === name ? "selected" : ""} onClick={() => setSection(name)}>{name}</button>)}
     </Segmented>
+    {section === "出題" && <>
+      {practiceOptions}
+      <CubeSettings mode="practice" />
+    </>}
     {section === "計測" && <>
-      <CubeSettings mode={algorithm?"practice":"timer"}/>
+      {!algorithm && <CubeSettings mode="timer" />}
       <div className="inline-fields">
         <label>開始までの長押し
           <select value={draft.hold} onChange={e => set("hold", Number(e.target.value))}>
@@ -177,9 +182,9 @@ export function TimerSettings({ value, save, algorithm }: {
     </>}
     {conflict && <p role="alert" className="error-text">「配置」で{conflict}のパネルが重ならないように調整してください。</p>}
     {message && <p role="status" className="form-message">{message}</p>}
-    <div className="timer-save">
+    {section !== "出題" && <div className="timer-save">
       <button type="button" className="text-button" onClick={reset}>初期値に戻す</button>
       <button className="primary" disabled={busy || !!conflict}>{message === "設定を保存しました。" ? "保存済み" : "設定を保存"}</button>
-    </div>
+    </div>}
   </form>;
 }

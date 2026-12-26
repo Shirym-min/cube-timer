@@ -134,6 +134,7 @@ export default function App() {
       case "algorithm-timer":
         return <Suspense fallback={<main className="loading-screen">読み込み中…</main>}>
           <AlgorithmTimer key={store.storageScope} store={store} timer={timer} blocked={blocked}
+            settingsOpen={modal === "algorithmSettings"} closeSettings={() => setModal(null)}
             edit={setEditing} focus={focus} setFocus={setFocus} followPage={followPage} />
         </Suspense>;
       case "timer":

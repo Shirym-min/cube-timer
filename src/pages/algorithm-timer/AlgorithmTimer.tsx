@@ -2,9 +2,11 @@ import { ScrambleGuide } from "../../components/SmartCube/MoveGuide";
 import {configure,cubeState,useCube} from "../../lib/smartCube";
 import {outer, practiceFrame} from "../../lib/smartLogic";
 import { useLayoutEffect, useMemo, useRef, useState } from "react";
-import { ArrowLeft, ChartNoAxesCombined, Shuffle, Sparkles, Timer } from "lucide-react";
+import { ArrowLeft, ChartNoAxesCombined, Shuffle, Timer } from "lucide-react";
 import library from "../../data/algorithm-library.json";
 import { CasePattern, type AlgorithmCase, type AlgorithmSet } from "../../components/AlgorithmDetail";
+import { Modal } from "../../components/Modal/Modal";
+import { TimerSettings } from "../../components/TimerSettings/TimerSettings";
 import { TimerStage } from "../../components/TimerStage/TimerStage";
 import { AlgorithmOverview, AlgorithmPatternResults } from "../../components/AlgorithmResults/AlgorithmResults";
 import { effective, type Solve } from "../../lib/model";
@@ -18,10 +20,12 @@ const faceNames: Record<string, string> = { U: "白", D: "黄", F: "緑", B: "�
 
 type View = "timer" | "results" | "patterns";
 
-export default function AlgorithmTimer({ store, timer, blocked, edit, focus, setFocus, followPage }: {
+export default function AlgorithmTimer({ store, timer, blocked, settingsOpen, closeSettings, edit, focus, setFocus, followPage }: {
   store: ReturnType<typeof useStore>;
   timer: ReturnType<typeof useTimerSession>;
   blocked: boolean;
+  settingsOpen: boolean;
+  closeSettings: () => void;
   edit: (s: Solve) => void;
   focus: boolean;
   setFocus: (focus: boolean) => void;
@@ -32,6 +36,7 @@ export default function AlgorithmTimer({ store, timer, blocked, edit, focus, set
   const [smart, setSmart] = useState(() => {
     try { return localStorage.getItem(learningKey) === "true"; } catch { return false; }
   });
+  const [showAnswer, setShowAnswer] = useState(false);
   const [entry, setEntry] = useState(() => choosePracticePattern(
     library.PLL, undefined,
     smart ? analyzePractice(library.PLL, store.solves.filter(s => s.practice?.algorithm === "PLL")) : undefined,
@@ -61,8 +66,13 @@ export default function AlgorithmTimer({ store, timer, blocked, edit, focus, set
   const precision = store.settings.precision;
   const resultProps = { set, cases, learning, precision, edit, startPractice };
 
-  function startPractice(pattern: AlgorithmCase) {
+  function changePattern(pattern: AlgorithmCase) {
+    setShowAnswer(false);
     setEntry(pattern);
+  }
+
+  function startPractice(pattern: AlgorithmCase) {
+    changePattern(pattern);
     setView("timer");
   }
 
@@ -114,55 +124,67 @@ export default function AlgorithmTimer({ store, timer, blocked, edit, focus, set
           <ChartNoAxesCombined size={19} aria-hidden="true" />
         </button>
       </div>
-      <div className="algorithm-options">
-        <button type="button" className={smart ? "selected" : ""} title="スマート学習"
-          aria-label="スマート学習" aria-pressed={smart} disabled={locked} onClick={toggleSmart}>
-          <Sparkles size={18} aria-hidden="true" />
-          <span className="learning-label" aria-hidden="true">スマート学習</span>
-        </button>
-        <select aria-label="アルゴリズム" value={set} disabled={locked} onChange={(event) => {
-          const next = event.target.value as AlgorithmSet;
-          const nextRecords = store.solves.filter(s => s.practice?.algorithm === next);
-          setSet(next);
-          setEntry(choosePracticePattern(library[next], undefined,
-            smart ? analyzePractice(library[next], nextRecords) : undefined));
-        }}>
-          {Object.keys(library).map(name => <option key={name}>{name}</option>)}
-        </select>
-      </div>
     </header>
+    {settingsOpen && <Modal title="タイマー設定" wide onClose={closeSettings}>
+      <TimerSettings value={store.settings} save={s => store.commit("settings", "settings", s)}
+        practiceOptions={<>
+          <label>アルゴリズム
+            <select aria-label="アルゴリズム" value={set} onChange={(event) => {
+              const next = event.target.value as AlgorithmSet;
+              const nextRecords = store.solves.filter(s => s.practice?.algorithm === next);
+              setSet(next);
+              changePattern(choosePracticePattern(library[next], undefined,
+                smart ? analyzePractice(library[next], nextRecords) : undefined));
+            }}>
+              {Object.keys(library).map(name => <option key={name}>{name}</option>)}
+            </select>
+          </label>
+          <label className="toggle-row">スマート学習
+            <input type="checkbox" role="switch" checked={smart} onChange={toggleSmart} />
+          </label>
+          <div className="inline-fields">
+            <label>上面 <select aria-label="上面" value={frame.up} onChange={e => {
+              const next = practiceFrame(e.target.value, frame.front);
+              configure({ practiceTop: next.up, practiceFront: next.front });
+            }}>
+              {Object.keys(faceNames).map(f => <option key={f} value={f}>{faceNames[f]}</option>)}
+            </select></label>
+            <label>手前 <select aria-label="手前" value={frame.front} onChange={e => configure({ practiceFront: e.target.value })}>
+              {frame.options.map(f => <option key={f} value={f}>{faceNames[f]}</option>)}
+            </select></label>
+            <label>側面の数 <select value={cube.sides}
+              onChange={e => configure({ sides: Number(e.target.value) })}>
+              {[2, 3, 4].map(n => <option key={n} value={n}>{n}面</option>)}
+            </select></label>
+          </div>
+          <label className="toggle-row" title="スマートキューブ接続時に、手順の前後のU回転を計測から除きます">
+            前後のAUFを除外{!linked && "（スマートキューブ）"}
+            <input type="checkbox" role="switch" checked={cube.excludeAuf}
+              onChange={e => configure({ excludeAuf: e.target.checked })} />
+          </label>
+        </>} />
+    </Modal>}
     {view === "results" && <AlgorithmOverview key={set} {...resultProps} records={records} openPatterns={() => setView("patterns")} />}
     {view === "patterns" && <AlgorithmPatternResults key={set} {...resultProps} />}
     {view === "timer" && <>
-      <div className="bt-row">
-        <label>上面 <select aria-label="上面" value={frame.up} disabled={locked} onChange={e => {
-          const next = practiceFrame(e.target.value, frame.front);
-          configure({ practiceTop: next.up, practiceFront: next.front });
-        }}>
-          {Object.keys(faceNames).map(f => <option key={f} value={f}>{faceNames[f]}</option>)}
-        </select></label>
-        <label>手前 <select aria-label="手前" value={frame.front} disabled={locked} onChange={e => configure({ practiceFront: e.target.value })}>
-          {frame.options.map(f => <option key={f} value={f}>{faceNames[f]}</option>)}
-        </select></label>
-        <label>側面の数 <select value={cube.sides} disabled={locked}
-          onChange={e => configure({ sides: Number(e.target.value) })}>
-          {[2, 3, 4].map(n => <option key={n} value={n}>{n}面</option>)}
-        </select></label>
-        <label className="algorithm-auf" title="スマートキューブ接続時に、手順の前後のU回転を計測から除きます">
-          <input type="checkbox" checked={cube.excludeAuf} disabled={locked}
-            onChange={e => configure({ excludeAuf: e.target.checked })} /> 前後のAUFを除外{!linked && "（スマートキューブ）"}
-        </label>
-        {linked && <>
-        <button className={cube.flash?"selected":""} aria-pressed={cube.flash} disabled={locked} onClick={()=>configure({flash:true})}>フラッシュ</button>
-        <button className={!cube.flash?"selected":""} aria-pressed={!cube.flash} disabled={locked} onClick={()=>configure({flash:false})}>スクランブル</button>
-        <button disabled={locked} onClick={()=>configure({flat:!cube.flat})}>{cube.flat?"3Dに切替":"平面図に切替"}</button>
-        </>}
-      </div>
       <section className="algorithm-prompt" aria-label="出題パターン">
         <CasePattern frame={frame.rotation} key={scramble} setup={prompt} sides={cube.sides} set={set} showHarrisBaum={false} />
-        <div><h2>{entry.name}</h2>{linked&&cube.flash?<p>実機を崩さずに開始</p>:<p translate="no"><ScrambleGuide sensorSequence={sensorSequence} sequence={prompt} practice /></p>}</div>
+        <div>
+          <div className="algorithm-question">
+            <h2>{entry.name}</h2>
+            <button type="button" className="text-button" aria-expanded={showAnswer} disabled={locked}
+              onClick={() => {
+                setShowAnswer(!showAnswer);
+                main.current?.querySelector<HTMLElement>(".timer-touch")?.focus({ preventScroll: true });
+              }}>
+              {showAnswer ? "手順を隠す" : "手順を見る"}
+            </button>
+          </div>
+          {linked&&cube.flash?<p>実機を崩さずに開始</p>:<p translate="no"><ScrambleGuide sensorSequence={sensorSequence} sequence={prompt} practice /></p>}
+        </div>
         <button className="icon-button" aria-label="次のパターン" title="次のパターン" disabled={locked}
-          onClick={() => setEntry(choosePracticePattern(cases, entry.name, smart ? learning : undefined))}><Shuffle size={18} /></button>
+          onClick={() => changePattern(choosePracticePattern(cases, entry.name, smart ? learning : undefined))}><Shuffle size={18} /></button>
+        {showAnswer && <code className="algorithm-answer" translate="no">{entry.variants[0].alg}</code>}
       </section>
       <TimerStage practice={set} target={scramble} key={set} settings={{ ...store.settings, inspection: false }} event="333" enabled={!blocked && !pending && !cooling}
         onPhase={timer.setTimerPhase} onFinish={(ms, penalty, splits) => {
@@ -170,7 +192,7 @@ export default function AlgorithmTimer({ store, timer, blocked, edit, focus, set
             practice: { algorithm: set, pattern: entry.name }, ms, penalty, splits, scramble, comment: "", createdAt: Date.now() };
           setCooling(true);
           setPending(result);
-          setEntry(choosePracticePattern(cases, entry.name, smart ? analyzePractice(cases, [...records, result]) : undefined));
+          changePattern(choosePracticePattern(cases, entry.name, smart ? analyzePractice(cases, [...records, result]) : undefined));
           void save(result).catch(() => {});
         }}
         pending={pending} retry={() => pending ? save(pending) : Promise.resolve()}

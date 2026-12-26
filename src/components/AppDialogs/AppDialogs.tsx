@@ -39,9 +39,9 @@ export function AppDialogs({
   const { pending, timed, newSolve, persistSolve, removeSolve } = timer;
   return (
     <>
-      {(modal === "timerSettings" || modal === "algorithmSettings") && (
+      {modal === "timerSettings" && (
         <Modal title="タイマー設定" wide onClose={() => setModal(null)}>
-          <TimerSettings value={store.settings} algorithm={modal === "algorithmSettings"}
+          <TimerSettings value={store.settings}
             save={s => store.commit("settings", "settings", s)} />
         </Modal>
       )}
