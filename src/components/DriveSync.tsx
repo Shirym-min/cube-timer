@@ -4,6 +4,7 @@ import { googleClientId, type DriveUser } from "../lib/cloud";
 
 export function DriveSync({
   user,
+  googleLoading,
   signIn,
   signOut,
   loaded,
@@ -12,6 +13,7 @@ export function DriveSync({
   status,
   error,
 }: {
+  googleLoading: boolean;
   user: DriveUser | null;
   signIn: () => Promise<void>;
   signOut: () => void;
@@ -40,9 +42,9 @@ export function DriveSync({
   if (!user)
     return (
       <div className="stack">
-        <button className="primary" onClick={() => void task(signIn)} disabled={busy}>
+        <button className="primary" onClick={() => void task(signIn)} disabled={busy || googleLoading}>
           <Cloud size={16} />
-          {busy ? "ログイン中…" : "Google でログイン"}
+          {googleLoading ? "準備中…" : busy ? "ログイン中…" : "Google でログイン"}
         </button>
         {(message || error) && <p role="alert">{message || error}</p>}
       </div>
@@ -53,9 +55,9 @@ export function DriveSync({
     <div className="stack">
       <p className="account-email">{user.email || "Google Drive"}</p>
       <p role="status">{status}</p>
-      <button className="primary" onClick={() => void task(sync)} disabled={busy || syncing || !loaded}>
+      <button className="primary" onClick={() => void task(sync)} disabled={googleLoading || busy || syncing || !loaded}>
         <RefreshCw size={16} />
-        今すぐ同期
+        {googleLoading ? "準備中…" : "今すぐ同期"}
       </button>
       <button
         onClick={() => void task(async () => {

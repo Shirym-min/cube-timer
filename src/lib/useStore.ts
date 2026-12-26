@@ -26,6 +26,7 @@ function cachedUser(): DriveUser | null {
 
 export function useStore(accountId: string | undefined, authReady: boolean) {
   const [user, setUser] = useState(cachedUser),
+    [googleLoading, setGoogleLoading] = useState(!!googleClientId),
     [ops, setOps] = useState<Operation[]>([]),
     [loadedScope, setLoadedScope] = useState<string>(),
     [error, setError] = useState(""),
@@ -41,7 +42,9 @@ export function useStore(accountId: string | undefined, authReady: boolean) {
     channel = useRef<BroadcastChannel | null>(null);
 
   useEffect(() => {
-    if (googleClientId) void loadGoogle().catch(() => {});
+    if (!googleClientId) return;
+    const finish = () => setGoogleLoading(false);
+    void loadGoogle().then(finish, finish);
   }, []);
   const update = (next: Operation[]) => {
     opsRef.current = next;
@@ -99,7 +102,6 @@ export function useStore(accountId: string | undefined, authReady: boolean) {
   }, [name, ready]);
 
   async function signIn() {
-    await loadGoogle();
     const account = await authorizeDrive();
     localStorage.setItem(accountKey, JSON.stringify(account.user));
     credentials.current = account;
@@ -124,7 +126,6 @@ export function useStore(accountId: string | undefined, authReady: boolean) {
     try {
       let account = credentials.current;
       if (!account || account.user.id !== user.id || account.token.expiresAt <= Date.now() + 30_000) {
-        await loadGoogle();
         account = await authorizeDrive(user);
         credentials.current = account;
       }
@@ -217,6 +218,7 @@ export function useStore(accountId: string | undefined, authReady: boolean) {
     ...state,
     ops,
     driveUser: user,
+    googleLoading,
     storageScope: name,
     loaded,
     error,

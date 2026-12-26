@@ -201,7 +201,7 @@ export default function App() {
           openTimerSettings={() => setModal(page === "algorithm-timer" ? "algorithmSettings" : "timerSettings")}
           page={page} sessionName={session?.name} locked={locked}
           hasAccount={!!account.user} hasDrive={!!store.driveUser}
-          syncing={store.syncStatus === "同期中"} canSync={store.loaded}
+          syncing={store.syncStatus === "同期中"} canSync={store.loaded && !store.googleLoading}
           sync={store.sync} openAccount={openAccount} openHelp={() => setModal("help")}
         />
         {store.error && (modal !== "account" || accountPanel !== "drive") && (

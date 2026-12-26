@@ -34,11 +34,17 @@ export function loadGoogle() {
     script.src = "https://accounts.google.com/gsi/client";
     script.async = true;
     const fail = () => {
+      clearTimeout(timeout);
       script.remove();
       reject(Error("Google ログインを読み込めません。通信状況を確認してください。"));
     };
+    const timeout = window.setTimeout(fail, 15_000);
     script.onerror = fail;
-    script.onload = () => (googleOAuth() ? resolve() : fail());
+    script.onload = () => {
+      clearTimeout(timeout);
+      if (googleOAuth()) resolve();
+      else fail();
+    };
     document.head.append(script);
   }).catch((error: unknown) => {
     loading = undefined;
@@ -61,6 +67,11 @@ async function driveRequest(url: string, token: string, init?: RequestInit) {
 
 export async function authorizeDrive(expected?: DriveUser) {
   const oauth = googleOAuth();
+  // Keep requestAccessToken in the click handler. A delayed script retry needs a fresh click.
+  if (!oauth && googleClientId) {
+    await loadGoogle();
+    throw Error("Google ログインの準備ができました。もう一度お試しください。");
+  }
   if (!oauth || !googleClientId)
     throw Error("Google ログインの準備ができていません。もう一度お試しください。");
   const token = await new Promise<DriveToken>((resolve, reject) => {

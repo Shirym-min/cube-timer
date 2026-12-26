@@ -88,6 +88,7 @@ export function AppDialogs({
             ) : (
               <DriveSync
                 user={store.driveUser}
+                googleLoading={store.googleLoading}
                 signIn={store.signIn}
                 signOut={store.signOut}
                 loaded={store.loaded}
