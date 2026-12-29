@@ -1,4 +1,4 @@
-import { Bluetooth, Timer, BookOpen, Box, ScanEye, ChevronRight, Film, GraduationCap } from "lucide-react";
+import { Route, Bluetooth, Timer, BookOpen, Box, ScanEye, ChevronRight, Film, GraduationCap } from "lucide-react";
 import { pageURL, type FollowPage } from "../navigation";
 
 export function ToolsPage({ followPage }: { followPage: FollowPage }) {
@@ -12,6 +12,11 @@ export function ToolsPage({ followPage }: { followPage: FollowPage }) {
           onClick={(e) => followPage(e, "algorithm-timer")}>
           <span className="practice-icon"><Timer size={23} /></span>
           <strong>アルゴリズム計測</strong>
+          <ChevronRight size={18} aria-hidden="true" />
+        </a>
+        <a className="action-link practice-item" href={pageURL("fmc")} onClick={e => followPage(e, "fmc")}>
+          <span className="practice-icon"><Route size={23} /></span>
+          <span><strong>FMCトレーニング</strong><small>工程ごとに短い解き方を探す</small></span>
           <ChevronRight size={18} aria-hidden="true" />
         </a>
         <a className="action-link practice-item" href={pageURL("smart-trainer")} onClick={e=>followPage(e,"smart-trainer")}>

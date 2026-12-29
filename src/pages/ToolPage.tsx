@@ -1,6 +1,7 @@
 import { lazy, Suspense, type MouseEventHandler } from "react";
 import { pageURL, type FollowPage, type Page } from "../navigation";
 
+const FmcPage = lazy(() => import("./FmcPage"));
 const SmartTrainer=lazy(()=>import("./SmartTrainer"));
 const RecallTrainer = lazy(() =>
   import("../components/RecallTrainer/RecallTrainer").then((m) => ({
@@ -27,7 +28,7 @@ export function ToolPage({ page, followPage, navigate, crossFace }: {
 
   return (
     <Suspense fallback={<main id="main-content" tabIndex={-1} className="loading-screen">読み込み中…</main>}>
-      {page === "smart-trainer" ? <SmartTrainer crossFace={crossFace} backURL={backURL} onBack={onBack}/> : page === "virtual" ? <VirtualCube backURL={backURL} onBack={onBack} />
+      {page === "fmc" ? <FmcPage backURL={backURL} onBack={onBack} /> : page === "smart-trainer" ? <SmartTrainer crossFace={crossFace} backURL={backURL} onBack={onBack}/> : page === "virtual" ? <VirtualCube backURL={backURL} onBack={onBack} />
         : page === "recall" ? <RecallTrainer backURL={backURL} onBack={onBack} />
         : page === "algorithms" ? <AlgorithmLibrary backURL={backURL} onBack={onBack} />
         : page === "bld" || page === "bld-guide" ? (

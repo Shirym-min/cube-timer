@@ -1,0 +1,132 @@
+.fmc {
+  max-width: 1130px;
+  margin: auto;
+  font-size: 14px;
+  line-height: 1.6;
+}
+.fmc section {
+  padding: 20px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  min-width: 0;
+}
+.fmc h2,
+.fmc h3 {
+  margin: 0;
+  font-size: 16px;
+}
+.fmc h3 {
+  font-size: 14px;
+}
+.fmc-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.fmc-row > span,
+.fmc p {
+  color: var(--muted);
+  font-size: 13px;
+}
+.fmc p {
+  margin: 8px 0;
+}
+.fmc code {
+  font-size: 15px;
+  line-height: 1.8;
+  overflow-wrap: anywhere;
+}
+.fmc-scramble code {
+  display: block;
+  margin-top: 7px;
+  font-size: clamp(16px, 2vw, 21px);
+  font-weight: 600;
+  word-spacing: 0.18em;
+}
+.fmc span.current,
+.fmc button[aria-pressed="true"] {
+  color: var(--accent-ink);
+  background: var(--accent-soft);
+  border-color: var(--accent);
+}
+.fmc-columns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-top: 16px;
+  align-items: start;
+}
+.fmc-columns > section:first-child {
+  position: sticky;
+  top: 10px;
+}
+.fmc-stage {
+  border-top: 1px solid var(--line);
+  padding-top: 10px;
+  margin-top: 10px;
+}
+.fmc-stage h3 {
+  font-size: 16px;
+}
+.fmc-stage small {
+  font-weight: 400;
+  color: var(--muted);
+  margin-left: 6px;
+}
+.fmc-stage code,
+.fmc-info code {
+  display: block;
+  font-size: clamp(18px, 1.8vw, 23px);
+  line-height: 1.55;
+  font-weight: 600;
+  word-spacing: 0.12em;
+  margin-top: 4px;
+}
+.fmc-stage button:not(.primary) {
+  min-height: 34px;
+  padding: 5px 10px;
+  margin-left: 6px;
+}
+.fmc-solutions select {
+  width: 100%;
+  margin-top: 12px;
+}
+.fmc-total code {
+  color: var(--accent-ink);
+}
+.fmc-info .modal-body {
+  line-height: 1.8;
+  font-size: 15px;
+}
+.fmc-info .modal-body p {
+  font-size: 15px;
+  color: var(--text);
+  margin: 14px 0;
+}
+.fmc-info .modal-body p code {
+  display: inline;
+  font-size: 16px;
+}
+@media (max-width: 1050px) {
+  .fmc-columns {
+    grid-template-columns: 1fr;
+    gap: 12px;
+    margin-top: 12px;
+  }
+  .fmc-columns > section:first-child {
+    position: static;
+  }
+  .fmc section {
+    padding: 14px;
+  }
+  .fmc-visuals {
+    max-width: 540px;
+    margin-inline: auto;
+  }
+}
+dialog.fmc-info:has(.fmc-dr-step) {
+  height: min(720px, calc(100dvh - 32px));
+}

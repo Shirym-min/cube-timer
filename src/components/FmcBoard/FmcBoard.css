@@ -1,0 +1,152 @@
+.fmc-board strong,
+.fmc-board h2 code {
+  color: var(--accent-ink);
+}
+.fmc-board h2 code {
+  font-size: 19px;
+  margin-left: 8px;
+}
+.fmc-visuals {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  gap: 10px;
+  margin: 10px 0;
+}
+.fmc-visuals .bt-cube,
+.fmc-visuals svg {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  min-width: 0;
+}
+.fmc-controls,
+.fmc-targets {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.fmc-controls {
+  justify-content: center;
+  font-variant-numeric: tabular-nums;
+}
+.fmc-controls span {
+  min-width: 54px;
+  text-align: center;
+  font-size: 13px;
+}
+.fmc-controls button,
+.fmc-controls select {
+  padding: 6px 10px;
+  min-height: 38px;
+}
+.fmc-targets {
+  margin-top: 18px;
+  border-top: 1px solid var(--line);
+  padding-top: 15px;
+}
+.fmc-targets button {
+  padding: 6px;
+  flex: auto;
+  gap: 5px;
+}
+.fmc-targets b {
+  font: 600 16px var(--mono);
+}
+.fmc-board output {
+  display: block;
+  text-align: center;
+  font: 13px/1.7 var(--mono);
+  margin: 10px auto;
+  color: var(--muted);
+}
+@media (max-width: 540px) {
+  .fmc-targets,
+  .fmc-controls {
+    gap: 4px;
+  }
+  .fmc-targets button {
+    font-size: 11px;
+    flex-direction: column;
+    gap: 0;
+    padding: 5px 3px;
+    min-height: 52px;
+  }
+  .fmc-controls button,
+  .fmc-controls select {
+    padding: 6px;
+  }
+  .fmc-controls span {
+    min-width: 46px;
+  }
+  .fmc-visuals {
+    gap: 4px;
+  }
+}
+.fmc-lesson .bt-cube {
+  width: min(100%, 260px);
+  height: clamp(130px, 24dvh, 205px);
+  margin: 0 auto 12px;
+}
+.fmc-lesson ~ code {
+  margin-top: 14px;
+  text-align: center;
+}
+.fmc-dr-moves {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 3px;
+  margin-top: 12px;
+}
+.fmc-dr-moves button {
+  min-width: 34px;
+  padding: 4px;
+  font: 600 17px var(--mono);
+}
+.fmc-dr-moves button[aria-current] {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+}
+.fmc-dr-counts {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 13px;
+  flex-wrap: wrap;
+}
+.fmc-dr-counts span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.fmc-dr-counts b {
+  font: 600 17px var(--mono);
+}
+.fmc-corners::before,
+.fmc-edges::before {
+  content: "";
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 4px;
+  border: 3px solid #ec39c9;
+}
+.fmc-edges::before {
+  border-color: #00c9ff;
+}
+.fmc-dr-step {
+  margin-top: 10px;
+  font-size: 14px;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+.fmc-dr-step button {
+  margin-top: 8px;
+}
+.fmc-visuals ~ code {
+  text-align: center;
+  margin-top: 8px;
+}
