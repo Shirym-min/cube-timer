@@ -26,7 +26,7 @@
   }
   .timer-readout { grid-row: 2; }
   /* Keep the readout still when the last solve controls appear. */
-  .timer-layout:not([data-custom]) .timer-details:not(:has(.last-solve-tray, .unsaved))::after {
+  .timer-layout .timer-details:not(:has(.last-solve-tray, .unsaved))::after {
     content: "";
     height: 42px;
   }

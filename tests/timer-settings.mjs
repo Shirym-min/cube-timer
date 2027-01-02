@@ -41,22 +41,6 @@ try {
     await button("閉じる").click();
     await page.locator("dialog").waitFor({ state: "detached" });
   };
-  const cdp = await page.context().newCDPSession(page);
-  const touch = (type, ...touchPoints) => cdp.send("Input.dispatchTouchEvent", { type, touchPoints });
-  async function drag(name, dx, dy) {
-    const b = await button(name).boundingBox();
-    if (page.viewportSize().width === 390) {
-      const x = b.x + b.width / 2, y = b.y + b.height / 2;
-      await touch("touchStart", { x, y });
-      await touch("touchMove", { x: x + dx, y: y + dy });
-      await touch("touchEnd");
-      return;
-    }
-    await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2);
-    await page.mouse.down();
-    await page.mouse.move(b.x + b.width / 2 + dx, b.y + b.height / 2 + dy, { steps: 5 });
-    await page.mouse.up();
-  }
   for (const width of [1440, 390]) {
     await page.setViewportSize({ width, height: 844 });
     await button("タイマー設定").click();
@@ -66,26 +50,16 @@ try {
     await page.getByLabel("数字の大きさ").selectOption("large");
     await page.getByLabel("書体").selectOption("mono");
     await page.getByLabel("小数部分").selectOption("equal");
-    await button("配置").click();
-    await page.waitForTimeout(300);
-    const board = page.locator(".layout-board");
-    await board.scrollIntoViewIfNeeded();
-    const clock = board.getByRole("button", { name: "タイマー", exact: true });
-    const before = await clock.boundingBox();
-    await drag("タイマーのサイズ変更", -40, -25);
-    await drag("タイマー", 18, 12);
-    const after = await clock.boundingBox();
-    assert.ok(after.width < before.width && after.x > before.x);
-    if (process.env.TIMER_SCREENSHOTS) await page.screenshot({ path: `/tmp/editor-${width}.png` });
+    assert.equal(await button("配置").count(), 0);
+    await page.getByLabel("タイムの推移グラフ").waitFor();
     await save();
     await page.reload();
-    await page.locator(".timer-layout[data-custom] .scramble-sequence").waitFor();
+    await page.locator(".timer-layout .scramble-sequence").waitFor();
     await page.locator(".diagram twisty-player").waitFor();
     await page.waitForTimeout(600);
     if (process.env.TIMER_SCREENSHOTS) await page.screenshot({ path: `/tmp/layout-${width}.png` });
     const stage = await page.locator(".timer-stage").boundingBox();
-    assert.ok(stage.x > (await page.locator(".timer-layout").boundingBox()).x + 10);
-    assert.ok(stage.width < width * .95 && stage.height > 100);
+    assert.ok(stage.width > 0 && stage.width <= width && stage.height > 100);
     await page.keyboard.down("Space");
     await page.locator(".timer-stage.ready").waitFor();
     await page.keyboard.up("Space");

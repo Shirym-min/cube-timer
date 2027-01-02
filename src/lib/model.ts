@@ -1,4 +1,3 @@
-import { statNames, validLayout, type Layout } from "./timerLayout";
 import { defaultTimerDisplay, holdTimes, validTimerDisplay, type TimerDisplay } from "./timerDisplay";
 export const EVENTS = [
   ["333", "3×3×3", "3x3x3"],
@@ -45,9 +44,9 @@ export type Solve = {
   attempted?: number;
   deleted?: boolean;
 };
+export const statNames = ["ベスト", "mo3", "ao5", "ao12", "ao50", "ao100", "平均", "ワースト", "記録数"];
+
 export type Settings = TimerDisplay & {
-  desktopLayout?: Layout;
-  phoneLayout?: Layout;
   hiddenStats: string[];
   showTrend: boolean;
   theme: "light" | "dark" | "system";
@@ -103,6 +102,10 @@ export function materialize(ops: Operation[]): State {
       latest.set(key, op);
   }
   const values = [...latest.values()];
+  const settings = { ...DEFAULT_SETTINGS, ...values.find(o => o.kind === "settings")?.value as Settings | undefined };
+  // Older settings may still contain panel positions.
+  Reflect.deleteProperty(settings, "desktopLayout");
+  Reflect.deleteProperty(settings, "phoneLayout");
   return {
     sessions: values
       .filter((o) => o.kind === "session")
@@ -114,11 +117,7 @@ export function materialize(ops: Operation[]): State {
       .map((o) => o.value as Solve)
       .filter((s) => !s.deleted)
       .sort((a, b) => a.createdAt - b.createdAt || a.id.localeCompare(b.id)),
-    settings: {
-      ...DEFAULT_SETTINGS,
-      ...(values.find((o) => o.kind === "settings")?.value as
-        Settings | undefined),
-    },
+    settings,
   };
 }
 export function effective(s: Solve): number {
@@ -270,7 +269,6 @@ export function validOperation(x: unknown): x is Operation {
       (s.hintType === undefined || ["cross", "xcross"].includes(s.hintType)) &&
       /^#[a-f\d]{6}$/i.test(s.accent) &&
       validTimerDisplay(s) &&
-      validLayout(s.desktopLayout) && validLayout(s.phoneLayout) &&
       (s.showTrend === undefined || typeof s.showTrend === "boolean") &&
       (s.hiddenStats === undefined || (Array.isArray(s.hiddenStats) &&
         s.hiddenStats.length <= statNames.length && s.hiddenStats.every(name => statNames.includes(name)))) &&

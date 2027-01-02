@@ -1,10 +1,8 @@
 import { CubeSettings } from "../SmartCube/SmartCube";
 import { Segmented } from "../Segmented/Segmented";
 import { useState } from "react";
-import { DEFAULT_SETTINGS, type Settings as Preferences } from "../../lib/model";
-import { desktopLayout, phoneLayout, mobileQuery, overlaps, statNames, visiblePanels } from "../../lib/timerLayout";
+import { DEFAULT_SETTINGS, statNames, type Settings as Preferences } from "../../lib/model";
 import { defaultTimerDisplay, holdTimes, timerDisplayOptions, type TimerDisplay } from "../../lib/timerDisplay";
-import { LayoutEditor } from "./LayoutEditor";
 
 export function TimerSettings({ value, save, practiceOptions }: {
   value: Preferences; save: (settings: Preferences) => Promise<void>; practiceOptions?: React.ReactNode;
@@ -12,7 +10,6 @@ export function TimerSettings({ value, save, practiceOptions }: {
   const algorithm = !!practiceOptions;
   const [draft, setDraft] = useState(value);
   const [section, setSection] = useState(algorithm ? "出題" : "計測");
-  const [phone, setPhone] = useState(() => matchMedia(mobileQuery).matches);
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
   function change(patch: Partial<Preferences>) {
@@ -34,11 +31,7 @@ export function TimerSettings({ value, save, practiceOptions }: {
       <input role="switch" type="checkbox" checked={draft[key]} onChange={e => set(key, e.target.checked)} />
     </label>;
   }
-  const visible = (mobile: boolean) => visiblePanels(mobile, draft.showDiagram, draft.showTrend, draft.hiddenStats);
-  const layoutKey = phone ? "phoneLayout" : "desktopLayout";
-  const conflict = !algorithm && (draft.desktopLayout && overlaps(draft.desktopLayout, visible(false)) ? "PC"
-    : draft.phoneLayout && overlaps(draft.phoneLayout, visible(true)) ? "スマホ" : "");
-  const sections = algorithm ? ["出題", "計測", "表示"] : ["計測", "表示", "スクランブル", "配置"];
+  const sections = algorithm ? ["出題", "計測", "表示"] : ["計測", "表示", "スクランブル"];
   function reset() {
     const d = DEFAULT_SETTINGS;
     change({
@@ -47,12 +40,12 @@ export function TimerSettings({ value, save, practiceOptions }: {
       hiddenStats: algorithm ? draft.hiddenStats.filter(n => statNames.indexOf(n) > 5) : [],
       ...(!algorithm && { ...defaultTimerDisplay, inspection: d.inspection, sound: d.sound,
         showDiagram: d.showDiagram, hintFace: d.hintFace, hintType: d.hintType,
-        showTrend: d.showTrend, desktopLayout: undefined, phoneLayout: undefined }),
+        showTrend: d.showTrend }),
     });
   }
   return <form className="settings-form timer-preferences" onSubmit={async e => {
     e.preventDefault();
-    if (section === "出題" || busy || conflict) return;
+    if (section === "出題" || busy) return;
     setBusy(true);
     try {
       await save(draft);
@@ -119,6 +112,7 @@ export function TimerSettings({ value, save, practiceOptions }: {
             set("hiddenStats", hidden ? draft.hiddenStats.filter(n => n !== name) : [...draft.hiddenStats, name])}>{name}</button>;
         })}
       </div>
+      {!algorithm && toggle("showTrend", "タイムの推移グラフ")}
       <p className="muted">数字と統計は両タイマーで共通です。{!algorithm && "通常タイマーのmo3はPC、平均・ワースト・記録数はスマホで表示します。"}</p>
     </>}
     {section === "スクランブル" && <>
@@ -171,20 +165,10 @@ export function TimerSettings({ value, save, practiceOptions }: {
         </div>
       </>}
     </>}
-    {section === "配置" && <>
-      <Segmented role="group" aria-label="編集する画面">
-        {["PC", "スマホ"].map((name, i) => <button type="button" key={name} className={phone === !!i ? "selected" : ""}
-          aria-pressed={phone === !!i} onClick={() => setPhone(!!i)}>{name}</button>)}
-      </Segmented>
-      <LayoutEditor key={layoutKey} phone={phone} layout={draft[layoutKey] ?? (phone ? phoneLayout : desktopLayout)}
-        visible={visible(phone)} update={layout => set(layoutKey, layout)} />
-      {!phone && toggle("showTrend", "タイムの推移グラフ")}
-    </>}
-    {conflict && <p role="alert" className="error-text">「配置」で{conflict}のパネルが重ならないように調整してください。</p>}
     {message && <p role="status" className="form-message">{message}</p>}
     {section !== "出題" && <div className="timer-save">
       <button type="button" className="text-button" onClick={reset}>初期値に戻す</button>
-      <button className="primary" disabled={busy || !!conflict}>{message === "設定を保存しました。" ? "保存済み" : "設定を保存"}</button>
+      <button className="primary" disabled={busy}>{message === "設定を保存しました。" ? "保存済み" : "設定を保存"}</button>
     </div>}
   </form>;
 }

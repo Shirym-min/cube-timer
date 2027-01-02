@@ -32,7 +32,6 @@ export type TimerProps = {
   best: number | null;
   focus: boolean;
   setFocus: (f: boolean) => void;
-  separateStats?: boolean;
   manualMode?: () => void;
 };
 export function TimerStage(props:TimerProps){
@@ -56,7 +55,6 @@ function ManualStage({
   best,
   focus,
   setFocus,
-  separateStats,
   manualMode,
 }: TimerProps) {
   const timer = useTimer(
@@ -261,7 +259,7 @@ function ManualStage({
               remove={remove}
             />
           )}
-          {!separateStats && <QuickStats {...{ settings, event, best, solves }} />}
+          <QuickStats {...{ settings, event, best, solves }} />
         </div>
       </section>
     </>
