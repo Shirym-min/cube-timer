@@ -7,7 +7,7 @@
 }
 .contact-lens {
   position: absolute;
-  width: 346px;
+  width: 1300px;
   aspect-ratio: 1;
   translate: -50% -50%;
   scale: 0.04;
@@ -16,7 +16,7 @@
   color: #ff9838;
   backdrop-filter: var(--lens);
   mask-image: radial-gradient(closest-side, #000 22%, transparent 98%);
-  transition: opacity 290ms var(--ease-fluid), color 320ms ease, visibility 0s 320ms;
+  transition: opacity 300ms var(--ease-fluid), color 320ms ease, visibility 0s 320ms;
 }
 .contact-lens::before,
 .contact-lens::after {

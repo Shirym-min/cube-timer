@@ -160,7 +160,10 @@ function ManualStage({
     <>
       <ContactLight start={contact} phase={timer.phase} inspecting={timer.inspecting}
         hold={settings.hold} press={surfacePress} clock={touchRef} />
-      <section className={`timer-stage ${timer.phase} ${timer.inspecting ? "inspecting" : ""}`} aria-label="タイマー">
+      <section
+        className={`timer-stage ${timer.phase} ${timer.inspecting ? "inspecting" : ""}`} aria-label="タイマー"
+        style={{ "--hold-duration": `${settings.hold}ms` } as React.CSSProperties}
+      >
         {(enabled || stopSurface) && (
           <div
             className={stopSurface ? "timer-stop-surface" : "timer-start-surface"}
@@ -210,11 +213,10 @@ function ManualStage({
           <div
             className="timer-touch"
             ref={touchRef}
-            style={{ "--hold-duration": `${settings.hold}ms` } as React.CSSProperties}
             role="button"
             aria-disabled={!enabled && timer.phase !== "running"}
             tabIndex={0}
-            aria-label="長押しして離すと計測開始。計測中はどのキーでも停止"
+            aria-label="長押しして離すと計測開始"
             onKeyDown={(e) => {
               if (e.code === "Enter" && !e.repeat && !running) {
                 e.preventDefault();
@@ -244,11 +246,10 @@ function ManualStage({
         <div className="timer-details">
           {pending && timed && (
             <div className="unsaved" role="status">
-              記録を保存中です。保存に失敗した場合は再試行してください。
               <button onClick={() => void retry().catch(() => {})}>再保存</button>
             </div>
           )}
-          {latest && !timer.active && !pending && (
+          {latest && timer.phase!== "running" && !pending && (
             <LastSolveActions
               key={latest.id}
               solve={latest}

@@ -320,7 +320,17 @@
 .timer-touch { overflow-x: clip; }
 
 @media (prefers-reduced-motion: no-preference) {
-  .timer-digits { transition: transform 520ms var(--ease-fluid); }
-  .holding .timer-digits { transform: scale(0.966); transition-duration: var(--hold-duration); }
-  .ready .timer-digits { transform: scale(0.988); }
+  .timer-digits { transition: transform 620ms var(--ease-fluid); }
+  .holding .timer-digits { transform: scale(1.15); transition-duration: var(--hold-duration); }
+  .ready .timer-digits { transform: scale(1.13); }
+  .timer-details{
+    transition: transform 620ms var(--ease-fluid);
+  }
+  .holding .timer-details { transform: translateY(15px); transition-duration: var(--hold-duration); }
+  .ready .timer-details { transform: translateY(8px);}
+  .holding .timer-tools {
+    transform: translateY(-7px) translateX(9px);
+    --tools-duration: var(--hold-duration);
+  }
+  .ready .timer-tools { transform: translateY(-5px) translateX(7px); }
 }
